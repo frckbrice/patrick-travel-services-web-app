@@ -163,7 +163,7 @@ export function FAQSection({
         {/* Search Bar */}
         {showSearch && (
           <div className="max-w-2xl mx-auto mb-6">
-            <label className="relative block rounded-xl border border-border bg-background/80 shadow-sm transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30">
+            <label className="relative block rounded-xl border border-[#91008e] dark:border-border bg-background/80 dark:bg-background/80 shadow-sm transition focus-within:border-[#91008e] dark:focus-within:border-primary focus-within:ring-2 focus-within:ring-[#91008e]/30 dark:focus-within:ring-primary/30">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                 <Search className="h-5 w-5" />
               </span>
@@ -203,7 +203,7 @@ export function FAQSection({
           >
             {/* Mobile: Scrollable horizontal tabs | Desktop: Compact grid */}
             <div className="mb-8 overflow-x-auto scrollbar-hide">
-              <TabsList className="w-full inline-flex md:flex md:flex-wrap md:justify-center gap-1 h-auto p-1.5 bg-muted/50 rounded-lg">
+              <TabsList className="w-full inline-flex md:flex md:flex-wrap md:justify-center gap-1 h-auto p-1.5 bg-[#2c014f]/10 dark:bg-muted/50 rounded-lg shadow-sm shadow-[#2c014f]/20 dark:shadow-muted/20">
                 <TabsTrigger
                   value="all"
                   className="whitespace-nowrap px-3 py-2 text-xs md:text-sm rounded-md"
@@ -237,10 +237,12 @@ export function FAQSection({
 
         {/* No Results */}
         {filteredFAQs.length === 0 && searchQuery && (
-          <Card className="max-w-2xl mx-auto">
+          <Card className="max-w-2xl mx-auto border-[#4346db] dark:border-border shadow-md shadow-[#91008e]/10 dark:shadow-card/20">
             <CardContent className="py-12 text-center">
-              <Search className="mx-auto h-12 w-12 text-muted-foreground mb-4 opacity-50" />
-              <h3 className="text-lg font-semibold mb-2">{t('faq.section.noResults')}</h3>
+              <Search className="mx-auto h-12 w-12 text-[#a50051] dark:text-primary mb-4 opacity-50" />
+              <h3 className="text-lg font-semibold mb-2 text-[#a50051] dark:text-foreground">
+                {t('faq.section.noResults')}
+              </h3>
               <p className="text-muted-foreground">{t('faq.section.noResultsDesc')}</p>
             </CardContent>
           </Card>
@@ -248,10 +250,10 @@ export function FAQSection({
 
         {/* Contact Support Card */}
         {showContactSupport && (
-          <Card className="max-w-2xl mx-auto mt-12">
+          <Card className="max-w-2xl mx-auto mt-12 border-[#4346db] dark:border-border shadow-md shadow-[#91008e]/10 dark:shadow-card/20">
             <CardContent className="pt-6">
               <div className="text-center">
-                <MessageCircle className="h-12 w-12 mx-auto mb-4 text-primary" />
+                <MessageCircle className="h-12 w-12 mx-auto mb-4 text-[#a50051] dark:text-primary" />
                 <h3 className="text-xl font-semibold mb-2">
                   {t('faq.section.stillHaveQuestions')}
                 </h3>
@@ -319,7 +321,7 @@ function FAQAccordion({ faqs, searchQuery }: { faqs: any[]; searchQuery: string 
             e.preventDefault();
             setExpandedAnswers({ ...expandedAnswers, [faqId]: true });
           }}
-          className="ml-2 text-primary hover:underline font-medium"
+          className="ml-2 text-[#a50051] dark:text-primary hover:underline font-medium"
         >
           {t('faq.section.readMore')}
         </button>
@@ -333,12 +335,12 @@ function FAQAccordion({ faqs, searchQuery }: { faqs: any[]; searchQuery: string 
         <Accordion type="single" collapsible key={faq.id} className="w-full">
           <AccordionItem
             value={faq.id}
-            className="border rounded-lg px-4 md:px-5 bg-card hover:bg-muted/30 transition-colors shadow-sm"
+            className="border border-[#4346db] dark:border-border rounded-lg px-4 md:px-5 bg-white dark:bg-card hover:bg-[#91008e]/5 dark:hover:bg-muted/30 transition-colors shadow-sm hover:shadow-md hover:shadow-[#91008e]/10 dark:hover:shadow-card/20"
           >
             <AccordionTrigger className="text-left hover:no-underline py-4 gap-3">
               <div className="flex items-start gap-3">
-                <div className="shrink-0 w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center mt-0.5">
-                  <HelpCircle className="h-3.5 w-3.5 text-primary" />
+                <div className="shrink-0 w-6 h-6 rounded-full bg-[#91008e]/10 dark:bg-primary/10 flex items-center justify-center mt-0.5">
+                  <HelpCircle className="h-3.5 w-3.5 text-[#a50051] dark:text-primary" />
                 </div>
                 <span className="font-semibold text-sm md:text-base pr-2 leading-snug">
                   {highlightText(faq.question)}

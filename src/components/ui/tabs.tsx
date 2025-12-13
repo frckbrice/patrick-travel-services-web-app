@@ -20,7 +20,7 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimi
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        'bg-muted text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px]',
+        'bg-[#2c014f]/10 dark:bg-muted text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg p-[3px] shadow-sm shadow-[#2c014f]/20 dark:shadow-muted/20',
         className
       )}
       {...props}
@@ -33,7 +33,7 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "data-[state=active]:bg-background dark:data-[state=active]:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 text-foreground dark:text-muted-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:outline-1 cursor-pointer disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed data-[state=active]:shadow-sm [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "data-[state=active]:bg-white dark:data-[state=active]:bg-background data-[state=inactive]:border-[#4346db] dark:data-[state=inactive]:border-border dark:data-[state=active]:text-foreground focus-visible:border-[#4346db] dark:focus-visible:border-ring focus-visible:ring-[#4346db]/50 dark:focus-visible:ring-ring/50 focus-visible:outline-[#4346db] dark:focus-visible:outline-ring dark:data-[state=active]:border-border text-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border px-2 py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:outline-1 cursor-pointer disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed data-[state=active]:shadow-lg data-[state=active]:shadow-[#2c014f]/30 dark:data-[state=active]:shadow-background/30 data-[state=active]:border-[#4346db] dark:data-[state=active]:border-border [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-[#a50051] dark:[&_svg]:text-primary [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

@@ -38,7 +38,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="bg-background border-t w-full">
+    <footer className="bg-[#1a0033] dark:bg-background border-t border-[#1a0033] dark:border-border w-full">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Company Info */}
@@ -52,25 +52,30 @@ export function Footer() {
                 className="object-contain"
                 style={{ width: 'auto', height: 'auto' }}
               />
-              <span className="font-bold text-lg text-primary">Patrick Travel Services</span>
+              <span className="font-bold text-lg text-white dark:text-primary">
+                Patrick Travel Services
+              </span>
             </Link>
-            <p className="text-sm text-muted-foreground mb-4 max-w-sm">
+            <p className="text-sm text-white/80 dark:text-muted-foreground mb-4 max-w-sm">
               {t('landing.footer.description')}
             </p>
             <div className="space-y-2">
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+              <div className="flex items-center space-x-2 text-sm text-white/80 dark:text-muted-foreground">
                 <Mail className="h-4 w-4" />
-                <a href="mailto:info@patricktravelservices.com" className="hover:text-primary">
+                <a
+                  href="mailto:info@patricktravelservices.com"
+                  className="hover:text-white dark:hover:text-primary"
+                >
                   info@patricktravelservices.com
                 </a>
               </div>
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+              <div className="flex items-center space-x-2 text-sm text-white/80 dark:text-muted-foreground">
                 <Phone className="h-4 w-4" />
-                <a href="tel:+1234567890" className="hover:text-primary">
+                <a href="tel:+1234567890" className="hover:text-white dark:hover:text-primary">
                   +1 (234) 567-890
                 </a>
               </div>
-              <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+              <div className="flex items-center space-x-2 text-sm text-white/80 dark:text-muted-foreground">
                 <MapPin className="h-4 w-4" />
                 <span>123 Immigration Street, City, Country</span>
               </div>
@@ -79,13 +84,15 @@ export function Footer() {
 
           {/* Services */}
           <div>
-            <h3 className="font-semibold mb-4">{t('landing.footer.services')}</h3>
+            <h3 className="font-semibold mb-4 text-white dark:text-foreground">
+              {t('landing.footer.services')}
+            </h3>
             <ul className="space-y-2">
               {services.map((service) => (
                 <li key={service.name}>
                   <Link
                     href={service.href}
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                    className="text-sm text-white/80 dark:text-muted-foreground hover:text-white dark:hover:text-primary transition-colors"
                   >
                     {service.name}
                   </Link>
@@ -96,13 +103,15 @@ export function Footer() {
 
           {/* Company */}
           <div>
-            <h3 className="font-semibold mb-4">{t('landing.footer.company')}</h3>
+            <h3 className="font-semibold mb-4 text-white dark:text-foreground">
+              {t('landing.footer.company')}
+            </h3>
             <ul className="space-y-2">
               {company.map((item) => (
                 <li key={item.name}>
                   <Link
                     href={item.href}
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                    className="text-sm text-white/80 dark:text-muted-foreground hover:text-white dark:hover:text-primary transition-colors"
                   >
                     {item.name}
                   </Link>
@@ -113,13 +122,15 @@ export function Footer() {
 
           {/* Legal */}
           <div>
-            <h3 className="font-semibold mb-4">{t('landing.footer.legal')}</h3>
+            <h3 className="font-semibold mb-4 text-white dark:text-foreground">
+              {t('landing.footer.legal')}
+            </h3>
             <ul className="space-y-2">
               {legal.map((item) => (
                 <li key={item.name}>
                   <Link
                     href={item.href}
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                    className="text-sm text-white/80 dark:text-muted-foreground hover:text-white dark:hover:text-primary transition-colors"
                   >
                     {item.name}
                   </Link>
@@ -129,11 +140,11 @@ export function Footer() {
           </div>
         </div>
 
-        <Separator className="my-8" />
+        <Separator className="my-8 border-white/20 dark:border-border" />
 
         {/* Bottom Section */}
         <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-white/80 dark:text-muted-foreground">
             © {currentYear} Patrick Travel Services. {t('landing.footer.rights')}
           </p>
           <div className="flex space-x-4">
@@ -145,7 +156,7 @@ export function Footer() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-primary transition-colors"
+                  className="text-white/80 dark:text-muted-foreground hover:text-white dark:hover:text-primary transition-colors"
                   aria-label={social.label}
                 >
                   <Icon className="h-5 w-5" />

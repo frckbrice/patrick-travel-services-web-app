@@ -90,7 +90,7 @@ export function LoginForm() {
       !mounted || isLoading ? t('auth.loading.authenticating') : t('auth.loading.redirecting');
     return (
       <div className="w-full max-w-md mx-auto">
-        <Card>
+        <Card className="border-2 border-[#4346db] dark:border-border shadow-xl">
           <CardContent className="p-12 flex flex-col items-center justify-center space-y-4">
             <div
               className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"
@@ -119,7 +119,7 @@ export function LoginForm() {
       />
 
       <div className="w-full max-w-md mx-auto">
-        <Card>
+        <Card className="border-2 border-[#4346db] dark:border-border shadow-xl">
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl text-center">{t('auth.welcomeBack')}</CardTitle>
             <CardDescription className="text-center">{t('auth.signInMessage')}</CardDescription>
@@ -129,7 +129,7 @@ export function LoginForm() {
             <Button
               type="button"
               variant="outline"
-              className="w-full"
+              className="w-full border-[#4346db] dark:border-border hover:border-[#a50051] dark:hover:border-primary"
               onClick={handleGoogleSignIn}
               disabled={googleSignInMutation.isPending}
             >
@@ -156,7 +156,7 @@ export function LoginForm() {
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
-                <Separator />
+                <Separator className="border-[#4346db] dark:border-border" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
                 <span className="bg-card px-2 text-muted-foreground">
@@ -241,7 +241,10 @@ export function LoginForm() {
                       </FormItem>
                     )}
                   />
-                  <Link href="/forgot-password" className="text-sm text-primary hover:underline">
+                  <Link
+                    href="/forgot-password"
+                    className="text-sm text-[#a50051] dark:text-primary hover:underline hover:text-[#8b0043] dark:hover:text-primary/90"
+                  >
                     {t('auth.forgotPassword')}
                   </Link>
                 </div>
@@ -249,7 +252,7 @@ export function LoginForm() {
                 {/* Submit Button */}
                 <Button
                   type="submit"
-                  className="w-full"
+                  className="w-full bg-[#a50051] dark:bg-primary text-white hover:bg-[#8b0043] dark:hover:bg-primary/90 shadow-md shadow-[#91008e]/20"
                   disabled={form.formState.isSubmitting || loginMutation.isPending}
                 >
                   {loginMutation.isPending ? t('auth.signingIn') : t('auth.signIn')}
@@ -260,7 +263,10 @@ export function LoginForm() {
           <CardFooter>
             <p className="text-sm text-center text-muted-foreground w-full">
               {t('auth.dontHaveAccount')}{' '}
-              <Link href="/register" className="text-primary hover:underline font-medium">
+              <Link
+                href="/register"
+                className="text-[#a50051] dark:text-primary hover:underline hover:text-[#8b0043] dark:hover:text-primary/90 font-medium"
+              >
                 {t('auth.signUp')}
               </Link>
             </p>

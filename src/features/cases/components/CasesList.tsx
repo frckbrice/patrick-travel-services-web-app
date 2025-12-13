@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
   SelectContent,
@@ -27,6 +28,7 @@ import {
   ChevronLeft,
   ChevronRight,
   RefreshCw,
+  FileText,
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
@@ -39,6 +41,11 @@ import { apiClient } from '@/lib/utils/axios';
 import { toast } from 'sonner';
 import { CASES_KEY } from '../api';
 import type { CasesApiResponse } from '../api/queries';
+import {
+  DocumentsList,
+  DocumentsListSkeleton,
+} from '@/features/documents/components/DocumentsListWithUpload';
+import { useTranslation } from 'react-i18next';
 
 const statusConfig: Record<string, { label: string; className: string }> = {
   SUBMITTED: {
@@ -81,7 +88,9 @@ const serviceLabels: Record<string, string> = {
 };
 
 export function CasesList() {
+  const { t } = useTranslation();
   const { user } = useAuthStore();
+  const [activeTab, setActiveTab] = useState('cases');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
@@ -283,9 +292,11 @@ export function CasesList() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">{isClient ? 'My Cases' : 'Cases'}</h1>
+          <h1 className="text-3xl font-bold">
+            {isClient ? t('dashboard.navItems.myCases') : t('dashboard.navItems.cases')}
+          </h1>
           <p className="text-muted-foreground mt-2">
-            {isClient ? 'View and track your immigration cases' : 'Manage all immigration cases'}
+            {isClient ? t('dashboard.navItems.myCasesDesc') : t('dashboard.navItems.casesDesc')}
           </p>
         </div>
         {!isClient && (
@@ -298,275 +309,298 @@ export function CasesList() {
         )}
       </div>
 
-      <Card>
-        <CardContent className="pt-6">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                aria-label="Search cases by reference number or service type"
-                placeholder="Search by reference or service type..."
-                value={searchQuery}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-            <Select value={statusFilter} onValueChange={handleStatusChange}>
-              <SelectTrigger className="w-full sm:w-[200px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="SUBMITTED">Submitted</SelectItem>
-                <SelectItem value="UNDER_REVIEW">Under Review</SelectItem>
-                <SelectItem value="DOCUMENTS_REQUIRED">Documents Required</SelectItem>
-                <SelectItem value="PROCESSING">Processing</SelectItem>
-                <SelectItem value="APPROVED">Approved</SelectItem>
-                <SelectItem value="REJECTED">Rejected</SelectItem>
-                <SelectItem value="CLOSED">Closed</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <TabsList className="grid w-full max-w-md grid-cols-2">
+          <TabsTrigger value="cases" className="gap-2">
+            <Briefcase className="h-4 w-4" />
+            <span>
+              {isClient ? t('dashboard.navItems.myCases') : t('dashboard.navItems.cases')}
+            </span>
+          </TabsTrigger>
+          <TabsTrigger value="documents" className="gap-2">
+            <FileText className="h-4 w-4" />
+            <span>{t('dashboard.navItems.documents')}</span>
+          </TabsTrigger>
+        </TabsList>
 
-      {filtered.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center">
-            <Briefcase className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold mb-2">No Cases Found</h3>
-            <p className="text-muted-foreground mb-4">
-              {searchQuery || statusFilter !== 'all'
-                ? 'Try adjusting your filters'
-                : isClient
-                  ? 'You do not have any cases yet'
-                  : 'No cases created yet'}
-            </p>
-            {!isClient && (
-              <Button asChild>
-                <Link href="/dashboard/cases/new">Create First Case</Link>
-              </Button>
-            )}
-          </CardContent>
-        </Card>
-      ) : (
-        <>
-          <div className="grid gap-4">
-            {pagination.paginatedCases.map((c: Case) => {
-              const optimisticAppointment = optimisticAppointments[c.id];
-              const appointmentInfo = optimisticAppointment ?? c.appointments?.[0] ?? null;
-              const hasAppointment = Boolean(appointmentInfo);
-              const caseStatus = optimisticClosedCases[c.id] ? CaseStatus.CLOSED : c.status;
-              const isCaseClosed = caseStatus === CaseStatus.CLOSED;
-              const isClosing =
-                updateCaseStatusMutation.isPending && closingCaseIdRef.current === c.id;
-              const appointmentLabel = appointmentInfo
-                ? formatDateTime(appointmentInfo.scheduledAt)
-                : '';
+        <TabsContent value="cases" className="space-y-6">
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex-1 relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#a50051]" />
+                  <Input
+                    aria-label="Search cases by reference number or service type"
+                    placeholder="Search by reference or service type..."
+                    value={searchQuery}
+                    onChange={(e) => handleSearchChange(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+                <Select value={statusFilter} onValueChange={handleStatusChange}>
+                  <SelectTrigger className="w-full sm:w-[200px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="SUBMITTED">Submitted</SelectItem>
+                    <SelectItem value="UNDER_REVIEW">Under Review</SelectItem>
+                    <SelectItem value="DOCUMENTS_REQUIRED">Documents Required</SelectItem>
+                    <SelectItem value="PROCESSING">Processing</SelectItem>
+                    <SelectItem value="APPROVED">Approved</SelectItem>
+                    <SelectItem value="REJECTED">Rejected</SelectItem>
+                    <SelectItem value="CLOSED">Closed</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardContent>
+          </Card>
 
-              return (
-                <Card key={c.id} className="hover:shadow-md transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <CardTitle className="flex items-center gap-2">
-                          <Briefcase className="h-5 w-5 text-primary" />
-                          {c.referenceNumber}
-                        </CardTitle>
-                        <CardDescription>
-                          {serviceLabels[c.serviceType] || c.serviceType}
-                        </CardDescription>
-                      </div>
-                      <div className="flex flex-col items-end gap-2">
-                        <Badge
-                          className={cn(
-                            'flex items-center gap-1',
-                            statusConfig[caseStatus]?.className || ''
-                          )}
-                        >
-                          {statusConfig[caseStatus]?.label || caseStatus}
-                        </Badge>
-                        {hasAppointment && (
-                          <Badge variant="secondary" className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3" />
-                            <span>{appointmentLabel}</span>
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-                      <div className="flex items-center gap-2 text-sm">
-                        <Calendar className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-muted-foreground">Submitted:</span>
-                        <span>{new Date(c.submissionDate).toLocaleDateString()}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm">
-                        <Clock className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-muted-foreground">Updated:</span>
-                        <span>{new Date(c.lastUpdated).toLocaleDateString()}</span>
-                      </div>
-                      {c.assignedAgent && (
-                        <div className="flex items-center gap-2 text-sm">
-                          <User className="h-4 w-4 text-muted-foreground" />
-                          <span className="text-muted-foreground">Advisor:</span>
-                          <span>
-                            {c.assignedAgent.firstName} {c.assignedAgent.lastName}
-                          </span>
-                        </div>
-                      )}
-                    </div>
+          {filtered.length === 0 ? (
+            <Card>
+              <CardContent className="py-12 text-center">
+                <Briefcase className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                <h3 className="text-lg font-semibold mb-2">No Cases Found</h3>
+                <p className="text-muted-foreground mb-4">
+                  {searchQuery || statusFilter !== 'all'
+                    ? 'Try adjusting your filters'
+                    : isClient
+                      ? 'You do not have any cases yet'
+                      : 'No cases created yet'}
+                </p>
+                {!isClient && (
+                  <Button asChild>
+                    <Link href="/dashboard/cases/new">Create First Case</Link>
+                  </Button>
+                )}
+              </CardContent>
+            </Card>
+          ) : (
+            <>
+              <div className="grid gap-4">
+                {pagination.paginatedCases.map((c: Case) => {
+                  const optimisticAppointment = optimisticAppointments[c.id];
+                  const appointmentInfo = optimisticAppointment ?? c.appointments?.[0] ?? null;
+                  const hasAppointment = Boolean(appointmentInfo);
+                  const caseStatus = optimisticClosedCases[c.id] ? CaseStatus.CLOSED : c.status;
+                  const isCaseClosed = caseStatus === CaseStatus.CLOSED;
+                  const isClosing =
+                    updateCaseStatusMutation.isPending && closingCaseIdRef.current === c.id;
+                  const appointmentLabel = appointmentInfo
+                    ? formatDateTime(appointmentInfo.scheduledAt)
+                    : '';
 
-                    {hasAppointment && (
-                      <div className="mt-4 space-y-3 rounded-md border border-dashed border-primary/40 bg-primary/5 px-3 py-3">
-                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                          <div className="flex items-center gap-2 text-sm font-medium">
-                            <Calendar className="h-4 w-4 text-primary" />
-                            <span>{appointmentLabel}</span>
+                  return (
+                    <Card key={c.id} className="hover:shadow-md transition-shadow">
+                      <CardHeader>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="space-y-1">
+                            <CardTitle className="flex items-center gap-2">
+                              <Briefcase className="h-5 w-5 text-primary" />
+                              {c.referenceNumber}
+                            </CardTitle>
+                            <CardDescription>
+                              {serviceLabels[c.serviceType] || c.serviceType}
+                            </CardDescription>
                           </div>
-                          {appointmentInfo?.location && (
-                            <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
-                              <MapPin className="h-4 w-4" />
-                              <span className="line-clamp-1">{appointmentInfo.location}</span>
+                          <div className="flex flex-col items-end gap-2">
+                            <Badge
+                              className={cn(
+                                'flex items-center gap-1',
+                                statusConfig[caseStatus]?.className || ''
+                              )}
+                            >
+                              {statusConfig[caseStatus]?.label || caseStatus}
+                            </Badge>
+                            {hasAppointment && (
+                              <Badge variant="secondary" className="flex items-center gap-1">
+                                <Calendar className="h-3 w-3" />
+                                <span>{appointmentLabel}</span>
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                          <div className="flex items-center gap-2 text-sm">
+                            <Calendar className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-muted-foreground">Submitted:</span>
+                            <span>{new Date(c.submissionDate).toLocaleDateString()}</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-sm">
+                            <Clock className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-muted-foreground">Updated:</span>
+                            <span>{new Date(c.lastUpdated).toLocaleDateString()}</span>
+                          </div>
+                          {c.assignedAgent && (
+                            <div className="flex items-center gap-2 text-sm">
+                              <User className="h-4 w-4 text-muted-foreground" />
+                              <span className="text-muted-foreground">Advisor:</span>
+                              <span>
+                                {c.assignedAgent.firstName} {c.assignedAgent.lastName}
+                              </span>
                             </div>
                           )}
                         </div>
-                        {!isCaseClosed ? (
-                          <Button
-                            variant="default"
-                            size="sm"
-                            className="flex items-center gap-2"
-                            disabled={isClosing}
-                            onClick={() => markCaseClosed(c)}
-                          >
-                            {isClosing ? (
-                              <>
-                                <RefreshCw className="h-4 w-4 animate-spin" />
-                                Closing...
-                              </>
-                            ) : (
-                              <>
-                                <Briefcase className="h-4 w-4" />
-                                Mark Case as Closed
-                              </>
-                            )}
-                          </Button>
-                        ) : (
-                          <Badge
-                            variant="outline"
-                            className="text-xs border-emerald-500 text-emerald-600 bg-emerald-50"
-                          >
-                            Case Closed
-                          </Badge>
-                        )}
-                      </div>
-                    )}
 
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                      <span className="text-sm text-muted-foreground">
-                        {c.documents?.length || 0} documents
-                      </span>
-                      <div className="flex items-center gap-2">
-                        {!isClient && !isCaseClosed && c.status === CaseStatus.APPROVED && (
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => handleManageAppointment(c)}
-                          >
-                            <Calendar className="mr-2 h-4 w-4" />
-                            {hasAppointment ? 'Update Appointment' : 'Schedule Appointment'}
-                          </Button>
+                        {hasAppointment && (
+                          <div className="mt-4 space-y-3 rounded-md border border-dashed border-primary/40 bg-primary/5 px-3 py-3">
+                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                              <div className="flex items-center gap-2 text-sm font-medium">
+                                <Calendar className="h-4 w-4 text-primary" />
+                                <span>{appointmentLabel}</span>
+                              </div>
+                              {appointmentInfo?.location && (
+                                <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
+                                  <MapPin className="h-4 w-4" />
+                                  <span className="line-clamp-1">{appointmentInfo.location}</span>
+                                </div>
+                              )}
+                            </div>
+                            {!isCaseClosed ? (
+                              <Button
+                                variant="default"
+                                size="sm"
+                                className="flex items-center gap-2"
+                                disabled={isClosing}
+                                onClick={() => markCaseClosed(c)}
+                              >
+                                {isClosing ? (
+                                  <>
+                                    <RefreshCw className="h-4 w-4 animate-spin" />
+                                    Closing...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Briefcase className="h-4 w-4" />
+                                    Mark Case as Closed
+                                  </>
+                                )}
+                              </Button>
+                            ) : (
+                              <Badge
+                                variant="outline"
+                                className="text-xs border-emerald-500 text-emerald-600 bg-emerald-50"
+                              >
+                                Case Closed
+                              </Badge>
+                            )}
+                          </div>
                         )}
-                        <Button asChild variant="outline" size="sm">
-                          <Link href={`/dashboard/cases/${c.id}`}>View Details</Link>
+
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                          <span className="text-sm text-muted-foreground">
+                            {c.documents?.length || 0} documents
+                          </span>
+                          <div className="flex items-center gap-2">
+                            {!isClient && !isCaseClosed && c.status === CaseStatus.APPROVED && (
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => handleManageAppointment(c)}
+                              >
+                                <Calendar className="mr-2 h-4 w-4" />
+                                {hasAppointment ? 'Update Appointment' : 'Schedule Appointment'}
+                              </Button>
+                            )}
+                            <Button asChild variant="outline" size="sm">
+                              <Link href={`/dashboard/cases/${c.id}`}>View Details</Link>
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+
+              {/* Pagination Controls - Mobile Optimized */}
+              {pagination.totalPages > 1 && (
+                <Card>
+                  <CardContent className="py-4">
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="text-sm text-muted-foreground">
+                        Showing {pagination.startIndex + 1}-
+                        {Math.min(pagination.endIndex, filtered.length)} of {filtered.length}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                          disabled={currentPage === 1}
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                          <span className="hidden sm:inline ml-1">Previous</span>
+                        </Button>
+                        <div className="flex items-center gap-1">
+                          {Array.from({ length: pagination.totalPages }, (_, i) => i + 1)
+                            .filter((page) => {
+                              // Show first, last, current, and adjacent pages
+                              return (
+                                page === 1 ||
+                                page === pagination.totalPages ||
+                                Math.abs(page - currentPage) <= 1
+                              );
+                            })
+                            .map((page, index, array) => (
+                              <div key={page} className="flex items-center">
+                                {index > 0 && array[index - 1] !== page - 1 && (
+                                  <span className="px-2 text-muted-foreground">...</span>
+                                )}
+                                <Button
+                                  variant={currentPage === page ? 'default' : 'ghost'}
+                                  size="sm"
+                                  onClick={() => setCurrentPage(page)}
+                                  className="h-8 w-8 p-0"
+                                >
+                                  {page}
+                                </Button>
+                              </div>
+                            ))}
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            setCurrentPage((p) => Math.min(pagination.totalPages, p + 1))
+                          }
+                          disabled={currentPage === pagination.totalPages}
+                        >
+                          <span className="hidden sm:inline mr-1">Next</span>
+                          <ChevronRight className="h-4 w-4" />
                         </Button>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
-              );
-            })}
-          </div>
-
-          {/* Pagination Controls - Mobile Optimized */}
-          {pagination.totalPages > 1 && (
-            <Card>
-              <CardContent className="py-4">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="text-sm text-muted-foreground">
-                    Showing {pagination.startIndex + 1}-
-                    {Math.min(pagination.endIndex, filtered.length)} of {filtered.length}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      disabled={currentPage === 1}
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                      <span className="hidden sm:inline ml-1">Previous</span>
-                    </Button>
-                    <div className="flex items-center gap-1">
-                      {Array.from({ length: pagination.totalPages }, (_, i) => i + 1)
-                        .filter((page) => {
-                          // Show first, last, current, and adjacent pages
-                          return (
-                            page === 1 ||
-                            page === pagination.totalPages ||
-                            Math.abs(page - currentPage) <= 1
-                          );
-                        })
-                        .map((page, index, array) => (
-                          <div key={page} className="flex items-center">
-                            {index > 0 && array[index - 1] !== page - 1 && (
-                              <span className="px-2 text-muted-foreground">...</span>
-                            )}
-                            <Button
-                              variant={currentPage === page ? 'default' : 'ghost'}
-                              size="sm"
-                              onClick={() => setCurrentPage(page)}
-                              className="h-8 w-8 p-0"
-                            >
-                              {page}
-                            </Button>
-                          </div>
-                        ))}
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setCurrentPage((p) => Math.min(pagination.totalPages, p + 1))}
-                      disabled={currentPage === pagination.totalPages}
-                    >
-                      <span className="hidden sm:inline mr-1">Next</span>
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+              )}
+            </>
           )}
-        </>
-      )}
 
-      {selectedCase && (
-        <ScheduleAppointmentDialog
-          caseId={selectedCase.id}
-          caseReference={selectedCase.referenceNumber}
-          clientName={
-            selectedCase.client
-              ? `${selectedCase.client.firstName ?? ''} ${selectedCase.client.lastName ?? ''}`.trim()
-              : undefined
-          }
-          open={appointmentDialogOpen}
-          onOpenChange={handleAppointmentDialogChange}
-          onAppointmentScheduled={(appointment) =>
-            handleAppointmentScheduled(appointment, selectedCase.id)
-          }
-        />
-      )}
+          {selectedCase && (
+            <ScheduleAppointmentDialog
+              caseId={selectedCase.id}
+              caseReference={selectedCase.referenceNumber}
+              clientName={
+                selectedCase.client
+                  ? `${selectedCase.client.firstName ?? ''} ${selectedCase.client.lastName ?? ''}`.trim()
+                  : undefined
+              }
+              open={appointmentDialogOpen}
+              onOpenChange={handleAppointmentDialogChange}
+              onAppointmentScheduled={(appointment) =>
+                handleAppointmentScheduled(appointment, selectedCase.id)
+              }
+            />
+          )}
+        </TabsContent>
+
+        <TabsContent value="documents" className="space-y-6">
+          <DocumentsList />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

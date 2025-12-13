@@ -44,11 +44,13 @@ export function LanguageSwitcher() {
         <Button
           variant="outline"
           size="sm"
-          className="gap-2 w-auto min-w-[80px] h-10 justify-center border border-border bg-background shadow-sm"
+          className="gap-2 w-auto min-w-[80px] h-10 justify-center border border-border bg-white/40 shadow-sm"
         >
-          <Globe className="h-4 w-4 flex-shrink-0" />
+          <Globe className="h-4 w-4 flex-shrink-0 text-slate-200" />
           {mounted && (
-            <span className="text-sm font-medium">{currentLanguage.code.toUpperCase()}</span>
+            <span className="text-sm font-medium text-slate-200">
+              {currentLanguage.code.toUpperCase()}
+            </span>
           )}
         </Button>
       </DropdownMenuTrigger>

@@ -391,7 +391,7 @@ export function EmailComposer({
               <Select value={caseId} onValueChange={handleCaseChange}>
                 <SelectTrigger
                   id="case-select"
-                  className="h-14 hover:bg-accent/50 transition-colors border-2 focus:ring-2 focus:ring-primary/20"
+                  className="h-14 hover:bg-accent/50 transition-colors border-2 border-[#4346db] focus:ring-2 focus:ring-[#4346db]/50 focus:border-[#4346db]"
                 >
                   <SelectValue
                     placeholder={t('email.chooseCasePlaceholder') || 'Choose a case to continue...'}
@@ -509,7 +509,7 @@ export function EmailComposer({
             onChange={handleSubjectChange}
             placeholder={t('email.subjectPlaceholder') || 'Enter email subject...'}
             maxLength={200}
-            className="h-12 text-base focus:ring-2 focus:ring-primary/20 transition-all"
+            className="h-12 text-base focus:ring-2 focus:ring-[#91008e]/50 focus:border-[#91008e] transition-all"
           />
           <div className="flex justify-between items-center">
             <p className="text-xs text-muted-foreground">
@@ -530,7 +530,7 @@ export function EmailComposer({
             value={content}
             onChange={handleContentChange}
             placeholder={t('email.contentPlaceholder')}
-            className="min-h-[220px] resize-y text-base leading-relaxed focus:ring-2 focus:ring-primary/20 transition-all"
+            className="min-h-[220px] resize-y text-base leading-relaxed focus:ring-2 focus:ring-[#91008e]/50 focus:border-[#91008e] transition-all"
             maxLength={5000}
           />
           <div className="flex justify-between items-center">
@@ -728,7 +728,7 @@ export function EmailComposer({
           <Button
             onClick={handleSend}
             disabled={!isFormValid || sendEmail.isPending || isUploading}
-            className="w-full h-11 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full h-11 bg-[#a50051] text-white hover:bg-[#8b0043] shadow-md shadow-[#91008e]/20 hover:shadow-lg hover:shadow-[#91008e]/30 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {sendEmail.isPending ? (
               <>

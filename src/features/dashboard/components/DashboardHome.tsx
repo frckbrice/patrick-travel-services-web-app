@@ -94,11 +94,11 @@ export const DashboardHome = memo(function DashboardHome() {
       </div>
 
       {isClient && (
-        <Card>
+        <Card className="shadow-lg shadow-[#91008e]/10">
           <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <CardTitle className="text-xl flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-primary" />
+              <CardTitle className="text-xl flex items-center gap-2 text-[#a50051]">
+                <Calendar className="h-5 w-5 text-[#a50051]" />
                 {t('dashboard.dashboardHome.upcomingAppointment.title')}
               </CardTitle>
               <CardDescription>
@@ -221,67 +221,71 @@ export const DashboardHome = memo(function DashboardHome() {
           </>
         ) : (
           <>
-            <Card className="p-3 sm:p-4">
+            <Card className="p-3 sm:p-4 bg-[#a50051] text-white shadow-lg shadow-[#91008e]/30">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs sm:text-sm font-medium text-muted-foreground">
+                <span className="text-xs sm:text-sm font-medium text-white/90">
                   {t('dashboard.dashboardHome.totalCases')}
                 </span>
-                <Briefcase className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-muted-foreground shrink-0" />
+                <Briefcase className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-white shrink-0" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl sm:text-2xl font-bold">{stats.totalCases || 0}</span>
-                <span className="text-xs text-muted-foreground truncate">
+                <span className="text-xl sm:text-2xl font-bold text-white">
+                  {stats.totalCases || 0}
+                </span>
+                <span className="text-xs text-white/80 truncate">
                   {stats.activeCases || 0} {t('dashboard.dashboardHome.active')}
                 </span>
               </div>
             </Card>
 
-            <Card className="p-3 sm:p-4">
+            <Card className="p-3 sm:p-4 shadow-lg shadow-[#91008e]/20">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs sm:text-sm font-medium text-muted-foreground">
+                <span className="text-xs sm:text-sm font-medium text-gray-600">
                   {t('dashboard.dashboardHome.pendingDocuments')}
                 </span>
-                <FileText className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-muted-foreground shrink-0" />
+                <FileText className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-[#a50051] shrink-0" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl sm:text-2xl font-bold">{stats.pendingDocuments || 0}</span>
-                <span className="text-xs text-muted-foreground truncate">
+                <span className="text-xl sm:text-2xl font-bold text-[#a50051]">
+                  {stats.pendingDocuments || 0}
+                </span>
+                <span className="text-xs text-gray-500 truncate">
                   {t('dashboard.dashboardHome.toUpload')}
                 </span>
               </div>
             </Card>
 
-            <Card className="p-3 sm:p-4">
+            <Card className="p-3 sm:p-4 bg-[#a50051] text-white shadow-lg shadow-[#91008e]/30">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs sm:text-sm font-medium text-muted-foreground">
+                <span className="text-xs sm:text-sm font-medium text-white/90">
                   {t('dashboard.dashboardHome.unreadMessages')}
                 </span>
-                <MessageSquare className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-muted-foreground shrink-0" />
+                <MessageSquare className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-white shrink-0" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl sm:text-2xl font-bold">{unreadMessages}</span>
-                <span className="text-xs text-muted-foreground truncate">
+                <span className="text-xl sm:text-2xl font-bold text-white">{unreadMessages}</span>
+                <span className="text-xs text-white/80 truncate">
                   {t('dashboard.dashboardHome.fromAdvisor')}
                 </span>
               </div>
             </Card>
 
-            <Card className="p-3 sm:p-4">
+            <Card className="p-3 sm:p-4 shadow-lg shadow-[#91008e]/20">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs sm:text-sm font-medium text-muted-foreground">
+                <span className="text-xs sm:text-sm font-medium text-gray-600">
                   {user?.role === 'CLIENT'
                     ? t('dashboard.dashboardHome.completed')
                     : t('dashboard.dashboardHome.assignedCases')}
                 </span>
-                <CheckCircle2 className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-muted-foreground shrink-0" />
+                <CheckCircle2 className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-[#a50051] shrink-0" />
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl sm:text-2xl font-bold">
+                <span className="text-xl sm:text-2xl font-bold text-[#a50051]">
                   {user?.role === 'CLIENT'
                     ? stats.completedCases || 0
                     : ((stats as any)?.assignedCases ?? 0)}
                 </span>
-                <span className="text-xs text-muted-foreground truncate">
+                <span className="text-xs text-gray-500 truncate">
                   {user?.role === 'CLIENT'
                     ? t('dashboard.dashboardHome.successful')
                     : t('dashboard.dashboardHome.cases')}
@@ -295,7 +299,9 @@ export const DashboardHome = memo(function DashboardHome() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
         <Card className="col-span-4">
           <CardHeader>
-            <CardTitle>{t('dashboard.dashboardHome.quickActions')}</CardTitle>
+            <CardTitle className="text-[#232F3E]">
+              {t('dashboard.dashboardHome.quickActions')}
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {/* PERFORMANCE: Dynamic routing based on user role */}
@@ -308,7 +314,7 @@ export const DashboardHome = memo(function DashboardHome() {
               </Link>
             </Button>
             <Button asChild className="w-full justify-start" variant="outline">
-              <Link href="/dashboard/documents">
+              <Link href="/dashboard/my-cases">
                 <FileText className="mr-2 h-4 w-4" />
                 {user?.role === 'CLIENT'
                   ? t('dashboard.dashboardHome.uploadDocuments')
@@ -331,10 +337,10 @@ export const DashboardHome = memo(function DashboardHome() {
             </Button>
           </CardContent>
         </Card>
-        <Card className="col-span-3">
+        <Card className="col-span-3 shadow-lg shadow-[#91008e]/10">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <AlertCircle className="h-5 w-5" />
+            <CardTitle className="flex items-center gap-2 text-[#a50051]">
+              <AlertCircle className="h-5 w-5 text-[#a50051]" />
               {t('dashboard.dashboardHome.needHelp')}
             </CardTitle>
           </CardHeader>

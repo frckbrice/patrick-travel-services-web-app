@@ -6,7 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
-import { CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { logger } from '@/lib/utils/logger';
 import { useRouter } from 'next/navigation';
@@ -106,7 +105,7 @@ export default function ForgotPasswordPage() {
   if (isLoading || redirecting || isAuthenticated) {
     return (
       <div className="w-full max-w-md mx-auto">
-        <Card>
+        <Card className="border-2 border-[#4346db] dark:border-border shadow-xl">
           <CardContent className="p-12 flex flex-col items-center justify-center space-y-4">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
             <p className="text-sm text-muted-foreground">{t('auth.loading.redirecting')}</p>
@@ -119,19 +118,28 @@ export default function ForgotPasswordPage() {
   if (emailSent) {
     return (
       <div className="w-full max-w-md mx-auto">
-        <Card>
+        <Card className="border-2 border-[#4346db] dark:border-border shadow-xl">
           <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900">
-              <CheckCircle2 className="h-6 w-6 text-green-600 dark:text-green-400" />
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#a50051]/10 dark:bg-green-900">
+              <span className="text-2xl">✓</span>
             </div>
-            <CardTitle>{t('auth.checkEmail')}</CardTitle>
+            <CardTitle className="text-[#a50051] dark:text-foreground">
+              {t('auth.checkEmail')}
+            </CardTitle>
             <CardDescription>{t('auth.resetLinkSent')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Button asChild className="w-full">
+            <Button
+              asChild
+              className="w-full bg-[#a50051] dark:bg-primary text-white hover:bg-[#8b0043] dark:hover:bg-primary/90 shadow-md shadow-[#91008e]/20"
+            >
               <Link href="/login">{t('auth.backToLogin')}</Link>
             </Button>
-            <Button variant="outline" onClick={() => setEmailSent(false)} className="w-full">
+            <Button
+              variant="outline"
+              onClick={() => setEmailSent(false)}
+              className="w-full border-[#4346db] dark:border-border hover:border-[#a50051] dark:hover:border-primary"
+            >
               {t('auth.sendAnotherEmail')}
             </Button>
           </CardContent>
@@ -166,14 +174,21 @@ export default function ForgotPasswordPage() {
                 )}
               />
 
-              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+              <Button
+                type="submit"
+                className="w-full bg-[#a50051] dark:bg-primary text-white hover:bg-[#8b0043] dark:hover:bg-primary/90 shadow-md shadow-[#91008e]/20"
+                disabled={form.formState.isSubmitting}
+              >
                 {form.formState.isSubmitting ? t('auth.sending') : t('auth.sendResetLink')}
               </Button>
             </form>
           </Form>
         </CardContent>
         <CardFooter>
-          <Link href="/login" className="text-sm text-primary hover:underline mx-auto">
+          <Link
+            href="/login"
+            className="text-sm text-[#a50051] dark:text-primary hover:underline hover:text-[#8b0043] dark:hover:text-primary/90 mx-auto"
+          >
             {t('auth.backToLogin')}
           </Link>
         </CardFooter>

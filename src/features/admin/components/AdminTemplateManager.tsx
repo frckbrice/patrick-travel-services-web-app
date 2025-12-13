@@ -995,7 +995,7 @@ export function AdminTemplateManager() {
               <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 {/* Global Search */}
                 <div className="relative">
-                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Search className="absolute left-2 top-2.5 h-4 w-4 text-[#a50051]" />
                   <Input
                     placeholder={t('templates.admin.searchPlaceholder')}
                     value={globalFilter ?? ''}
