@@ -540,7 +540,7 @@ export function UsersListEnhanced() {
         <CardContent className="pt-4 sm:pt-6">
           <div className="space-y-3 sm:space-y-0 sm:flex sm:flex-row gap-3 sm:gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#a50051]" />
               <Input
                 placeholder={t('users.searchPlaceholder')}
                 className="pl-10 text-sm sm:text-base"

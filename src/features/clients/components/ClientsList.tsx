@@ -96,13 +96,21 @@ export function ClientsList() {
               : t('clients.manageAllClientAccounts')}
           </p>
         </div>
-        <Badge
-          variant="secondary"
-          className="text-sm sm:text-base px-3 sm:px-4 py-1.5 sm:py-2 w-fit shrink-0"
-        >
-          {pagination?.total || 0}{' '}
-          {pagination?.total === 1 ? t('clients.client') : t('clients.clients_plural')}
-        </Badge>
+        <Card className="border-[#4346db] bg-white dark:bg-card shadow-md hover:shadow-lg transition-shadow w-fit shrink-0">
+          <CardContent className="px-4 sm:px-6 py-3 sm:py-4">
+            <div className="flex items-center gap-2">
+              <Users className="h-5 w-5 text-[#a50051] dark:text-primary" />
+              <div className="flex flex-col">
+                <span className="text-2xl sm:text-3xl font-bold text-[#a50051] dark:text-primary">
+                  {pagination?.total || 0}
+                </span>
+                <span className="text-xs sm:text-sm text-muted-foreground">
+                  {pagination?.total === 1 ? t('clients.client') : t('clients.clients_plural')}
+                </span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Clients Table */}

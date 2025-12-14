@@ -117,7 +117,7 @@ function ResetPasswordForm() {
   if (!oobCode && (isLoading || redirecting || isAuthenticated)) {
     return (
       <div className="w-full max-w-md mx-auto">
-        <Card className="border-2">
+        <Card className="border-2 border-[#4346db] dark:border-border">
           <CardContent className="p-8 text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
             <p className="mt-4 text-muted-foreground">{t('auth.loading.redirecting')}</p>
@@ -130,12 +130,15 @@ function ResetPasswordForm() {
   if (!oobCode) {
     return (
       <div className="w-full max-w-md mx-auto">
-        <Card className="border-2">
+        <Card className="border-2 border-[#4346db] dark:border-border">
           <CardContent className="p-8 text-center">
             <div className="mb-4 text-red-600 dark:text-red-400 text-5xl">⚠️</div>
             <h2 className="text-2xl font-bold mb-4">{t('auth.invalidResetLink')}</h2>
             <p className="text-muted-foreground mb-6">{t('auth.invalidResetLinkDescription')}</p>
-            <Button asChild>
+            <Button
+              asChild
+              className="bg-[#a50051] dark:bg-primary text-white hover:bg-[#8b0043] dark:hover:bg-primary/90 shadow-md shadow-[#91008e]/20"
+            >
               <Link href="/forgot-password">{t('auth.requestNewResetLink')}</Link>
             </Button>
           </CardContent>
@@ -218,14 +221,21 @@ function ResetPasswordForm() {
                 )}
               />
 
-              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+              <Button
+                type="submit"
+                className="w-full bg-[#a50051] dark:bg-primary text-white hover:bg-[#8b0043] dark:hover:bg-primary/90 shadow-md shadow-[#91008e]/20"
+                disabled={form.formState.isSubmitting}
+              >
                 {form.formState.isSubmitting ? t('auth.resetting') : t('auth.resetPassword')}
               </Button>
             </form>
           </Form>
         </CardContent>
         <CardFooter>
-          <Link href="/login" className="text-sm text-primary hover:underline mx-auto">
+          <Link
+            href="/login"
+            className="text-sm text-[#a50051] dark:text-primary hover:underline hover:text-[#8b0043] dark:hover:text-primary/90 mx-auto"
+          >
             {t('auth.backToLogin')}
           </Link>
         </CardFooter>

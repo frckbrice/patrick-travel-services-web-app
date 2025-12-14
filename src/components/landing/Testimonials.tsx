@@ -145,6 +145,11 @@ export function Testimonials({
 
         {/* Scrolling Testimonials */}
         <div className="relative hover-pause">
+          {/* Left fade gradient */}
+          <div className="absolute left-0 top-0 bottom-0 w-20 sm:w-32 z-10 bg-gradient-to-r from-white dark:from-background to-transparent pointer-events-none" />
+          {/* Right fade gradient */}
+          <div className="absolute right-0 top-0 bottom-0 w-20 sm:w-32 z-10 bg-gradient-to-l from-white dark:from-background to-transparent pointer-events-none" />
+
           {/* Row 1 - Scroll Left */}
           <div className="overflow-hidden mb-8">
             <div className="flex gap-6 animate-scroll-left">
@@ -173,11 +178,13 @@ export function Testimonials({
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="relative overflow-hidden rounded-xl sm:rounded-2xl border border-border/60 bg-card/80 p-4 sm:p-6 text-center backdrop-blur"
+              className="relative overflow-hidden rounded-xl sm:rounded-2xl border border-[#4346db] dark:border-border bg-white dark:bg-card/80 p-4 sm:p-6 text-center shadow-md shadow-[#91008e]/10 dark:shadow-card/20 hover:shadow-lg hover:shadow-[#91008e]/20 dark:hover:shadow-card/30 transition-shadow"
             >
               <div className="relative space-y-1 sm:space-y-2">
-                <p className="text-2xl sm:text-3xl font-black text-primary">{stat.value}</p>
-                <p className="text-xs sm:text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="text-2xl sm:text-3xl font-black text-[#a50051] dark:text-primary">
+                  {stat.value}
+                </p>
+                <p className="text-xs sm:text-sm font-semibold uppercase tracking-wide text-[#a50051] dark:text-muted-foreground">
                   <span>{stat.label}</span>
                 </p>
                 <p className="text-[10px] sm:text-xs text-muted-foreground line-clamp-2 sm:line-clamp-none">

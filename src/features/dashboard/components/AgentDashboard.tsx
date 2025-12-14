@@ -170,62 +170,68 @@ export const AgentDashboard = memo(function AgentDashboard() {
       </div>
 
       <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="p-3 sm:p-4">
+        <Card className="p-3 sm:p-4 bg-[#a50051] text-white shadow-lg shadow-[#91008e]/30">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs sm:text-sm font-medium text-muted-foreground">
+            <span className="text-xs sm:text-sm font-medium text-white/90">
               {user?.role === 'ADMIN'
                 ? t('dashboard.agentDashboard.allCases')
                 : t('dashboard.agentDashboard.assignedCases')}
             </span>
-            <Briefcase className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-muted-foreground shrink-0" />
+            <Briefcase className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-white shrink-0" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl font-bold">{stats.assignedCases}</span>
-            <span className="text-xs text-muted-foreground truncate">
+            <span className="text-xl sm:text-2xl font-bold text-white">{stats.assignedCases}</span>
+            <span className="text-xs text-white/80 truncate">
               {stats.activeCases} {t('dashboard.agentDashboard.active')}
             </span>
           </div>
         </Card>
-        <Card className="p-3 sm:p-4">
+        <Card className="p-3 sm:p-4 shadow-lg shadow-[#91008e]/20">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs sm:text-sm font-medium text-muted-foreground">
+            <span className="text-xs sm:text-sm font-medium text-gray-600">
               {user?.role === 'ADMIN'
                 ? t('dashboard.agentDashboard.underReview')
                 : t('dashboard.agentDashboard.pendingReview')}
             </span>
-            <Clock className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-muted-foreground shrink-0" />
+            <Clock className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-[#a50051] shrink-0" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl font-bold">{stats.pendingReview}</span>
-            <span className="text-xs text-muted-foreground truncate">
+            <span className="text-xl sm:text-2xl font-bold text-[#a50051]">
+              {stats.pendingReview}
+            </span>
+            <span className="text-xs text-gray-500 truncate">
               {t('dashboard.agentDashboard.requireAttention')}
             </span>
           </div>
         </Card>
-        <Card className="p-3 sm:p-4">
+        <Card className="p-3 sm:p-4 bg-[#a50051] text-white shadow-lg shadow-[#91008e]/30">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs sm:text-sm font-medium text-muted-foreground">
+            <span className="text-xs sm:text-sm font-medium text-white/90">
               {t('dashboard.agentDashboard.completed')}
             </span>
-            <CheckCircle2 className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-muted-foreground shrink-0" />
+            <CheckCircle2 className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-white shrink-0" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl font-bold">{stats.completedThisMonth}</span>
-            <span className="text-xs text-muted-foreground truncate">
+            <span className="text-xl sm:text-2xl font-bold text-white">
+              {stats.completedThisMonth}
+            </span>
+            <span className="text-xs text-white/80 truncate">
               {t('dashboard.agentDashboard.thisMonth')}
             </span>
           </div>
         </Card>
-        <Card className="p-3 sm:p-4">
+        <Card className="p-3 sm:p-4 shadow-lg shadow-[#91008e]/20">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs sm:text-sm font-medium text-muted-foreground">
+            <span className="text-xs sm:text-sm font-medium text-gray-600">
               {t('dashboard.agentDashboard.responseTime')}
             </span>
-            <TrendingUp className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-muted-foreground shrink-0" />
+            <TrendingUp className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-[#a50051] shrink-0" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-xl sm:text-2xl font-bold">{stats.responseTime}</span>
-            <span className="text-xs text-muted-foreground truncate">
+            <span className="text-xl sm:text-2xl font-bold text-[#a50051]">
+              {stats.responseTime}
+            </span>
+            <span className="text-xs text-gray-500 truncate">
               {t('dashboard.agentDashboard.average')}
             </span>
           </div>
@@ -233,9 +239,9 @@ export const AgentDashboard = memo(function AgentDashboard() {
       </div>
 
       <div className="grid gap-3 grid-cols-1 lg:grid-cols-7">
-        <Card className="lg:col-span-4">
-          <div className="p-4 pb-3 border-b">
-            <CardTitle className="text-sm font-semibold">
+        <Card className="lg:col-span-4 shadow-lg shadow-[#91008e]/10">
+          <div className="p-4 pb-3 border-b border-gray-200">
+            <CardTitle className="text-sm font-semibold text-[#a50051]">
               {t('dashboard.agentDashboard.recentCases')}
             </CardTitle>
           </div>
@@ -246,7 +252,7 @@ export const AgentDashboard = memo(function AgentDashboard() {
                 className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-1.5"
               >
                 <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <Briefcase className="h-4 w-4 text-primary flex-shrink-0" />
+                  <Briefcase className="h-4 w-4 text-[#a50051] flex-shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium truncate">{c.referenceNumber}</p>
                     <p className="text-xs text-muted-foreground truncate">
@@ -284,9 +290,9 @@ export const AgentDashboard = memo(function AgentDashboard() {
           </div>
         </Card>
 
-        <Card className="lg:col-span-3">
-          <div className="p-4 pb-3 border-b">
-            <CardTitle className="text-sm font-semibold">
+        <Card className="lg:col-span-3 shadow-lg shadow-[#91008e]/10">
+          <div className="p-4 pb-3 border-b border-gray-200">
+            <CardTitle className="text-sm font-semibold text-[#a50051]">
               {t('dashboard.agentDashboard.quickActions')}
             </CardTitle>
           </div>
@@ -302,7 +308,7 @@ export const AgentDashboard = memo(function AgentDashboard() {
               </Link>
             </Button>
             <Button asChild className="w-full justify-start h-9 sm:h-8 text-sm" variant="outline">
-              <Link href="/dashboard/documents" className="flex items-center">
+              <Link href="/dashboard/cases" className="flex items-center">
                 <FileCheck className="mr-2 h-3.5 w-3.5 flex-shrink-0" />
                 <span className="truncate">
                   {user?.role === 'ADMIN'

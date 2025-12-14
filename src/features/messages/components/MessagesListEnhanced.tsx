@@ -778,7 +778,7 @@ export function MessagesList({
               {t('messages.activeChats.conversations')}
             </CardTitle>
             <div className="relative mt-2">
-              <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-2 top-2.5 h-4 w-4 text-[#a50051]" />
               <Input
                 placeholder={t('messages.activeChats.searchPlaceholder')}
                 className="pl-8 text-sm"

@@ -16,7 +16,7 @@ export function Hero() {
       delay={0}
       duration={1000}
       as="section"
-      className="relative w-full min-h-[85vh] md:min-h-[90vh] flex items-center overflow-hidden pt-14 md:pt-16 lg:pt-20 bg-gradient-to-br from-slate-900 via-blue-900 to-slate-800"
+      className="relative w-full min-h-[85vh] md:min-h-[90vh] flex items-center overflow-hidden bg-gradient-to-br from-slate-900 via-blue-900 to-slate-800"
     >
       {/* Full-Width Background Image */}
       <div
@@ -41,7 +41,7 @@ export function Hero() {
 
       {/* Content Container */}
       <div
-        className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 md:py-20 hero-content-visible"
+        className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 md:pt-28 pb-12 sm:pb-16 md:pb-20 hero-content-visible"
         style={{
           willChange: 'transform',
           transform: 'translateZ(0)',
@@ -53,10 +53,12 @@ export function Hero() {
           <div className="flex justify-center">
             <Badge
               variant="secondary"
-              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium bg-white/20 backdrop-blur-sm border border-white/30 text-white hover:bg-white/30 transition-colors"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-medium bg-white/20 backdrop-blur-sm border border-white/30 hover:bg-white/30 transition-colors"
             >
-              <Award className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span>{t('landing.hero.badge')}</span>
+              <Award className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-white" />
+              <span className="bg-gradient-to-r from-[#91008e] to-[#a50051] bg-clip-text text-transparent">
+                {t('landing.hero.badge')}
+              </span>
             </Badge>
           </div>
 
@@ -74,7 +76,7 @@ export function Hero() {
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center pt-2 sm:pt-4 px-2">
             <Button
               size="lg"
-              className="text-sm sm:text-base px-6 sm:px-8 md:px-10 h-12 sm:h-14 shadow-2xl hover:shadow-blue-500/50 transition-all duration-200 group !bg-gradient-to-r !from-blue-600 !to-cyan-600 hover:!from-blue-700 hover:!to-cyan-700 dark:!from-blue-500 dark:!to-cyan-500 dark:hover:!from-blue-600 dark:hover:!to-cyan-600 !text-white hover:!text-white !border-0 will-change-transform w-full sm:w-auto"
+              className="text-sm sm:text-base px-6 sm:px-8 md:px-10 h-12 sm:h-14 shadow-2xl hover:shadow-[#91008e]/50 transition-all duration-200 group !bg-gradient-to-r !from-[#91008e] !to-[#a50051] hover:!from-[#7d0078] hover:!to-[#8b0043] dark:!from-blue-500 dark:!to-cyan-500 dark:hover:!from-blue-600 dark:hover:!to-cyan-600 !text-white hover:!text-white !border-0 will-change-transform w-full sm:w-auto"
               asChild
             >
               <Link href="/register">
@@ -85,7 +87,7 @@ export function Hero() {
             <Button
               size="lg"
               variant="outline"
-              className="text-sm sm:text-base px-6 sm:px-8 md:px-10 h-12 sm:h-14 border-2 border-white/40 bg-white/15 backdrop-blur-sm hover:bg-white/25 text-white hover:border-white/60 transition-all duration-200 will-change-transform w-full sm:w-auto"
+              className="text-sm sm:text-base px-6 sm:px-8 md:px-10 h-12 sm:h-14 border-2 border-[#4346db] bg-white/15 backdrop-blur-sm hover:bg-white/25 text-white hover:border-[#4346db] dark:border-white/40 dark:hover:border-white/60 transition-all duration-200 will-change-transform w-full sm:w-auto"
               asChild
             >
               <Link href="/login">

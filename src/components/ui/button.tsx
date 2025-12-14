@@ -9,14 +9,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        default:
+          'bg-[#a50051] dark:bg-primary text-white dark:text-primary-foreground hover:bg-[#8b0043] dark:hover:bg-primary/90 shadow-md shadow-[#91008e]/20 dark:shadow-primary/20',
         destructive:
           'bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60',
         outline:
-          'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50',
-        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-        ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
-        link: 'text-primary underline-offset-4 hover:underline',
+          'border border-[#4346db] dark:border-input bg-white dark:bg-input/30 shadow-xs hover:bg-[#91008e]/5 dark:hover:bg-input/50 hover:text-[#a50051] dark:hover:text-foreground hover:border-[#a50051] dark:hover:border-input',
+        secondary:
+          'bg-[#91008e]/10 dark:bg-secondary text-[#a50051] dark:text-secondary-foreground hover:bg-[#91008e]/20 dark:hover:bg-secondary/80 border border-[#91008e]/30 dark:border-border',
+        ghost:
+          'hover:bg-[#91008e]/10 dark:hover:bg-accent hover:text-[#a50051] dark:hover:text-accent-foreground',
+        link: 'text-[#a50051] dark:text-primary underline-offset-4 hover:text-[#8b0043] dark:hover:text-primary/90 hover:underline',
       },
       size: {
         default: 'h-9 px-4 py-2 has-[>svg]:px-3',

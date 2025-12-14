@@ -211,8 +211,8 @@ export const NOTIFICATION_ACTION_URLS = {
   APPOINTMENT_DETAILS: (caseId: string, appointmentId: string) =>
     `/dashboard/cases/${caseId}?appointmentId=${appointmentId}`,
 
-  // Document-related notifications
-  DOCUMENTS_PAGE: '/dashboard/documents',
+  // Document-related notifications (documents are now under cases as a tab)
+  DOCUMENTS_PAGE: '/dashboard/cases',
 
   // Message-related notifications
   MESSAGES_PAGE: '/dashboard/messages',

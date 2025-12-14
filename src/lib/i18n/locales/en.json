@@ -96,6 +96,10 @@
       "processing": "Please wait while we process your request...",
       "successRedirect": "Redirecting you to your dashboard"
     },
+    "personalInfo": "Personal Information",
+    "security": "Security",
+    "optional": "Optional",
+    "passwordRequirements": "Must be at least 8 characters with uppercase, lowercase, and number",
     "placeholders": {
       "firstName": "John",
       "lastName": "Doe",
@@ -105,6 +109,7 @@
       "country": "France"
     },
     "address": {
+      "label": "Address",
       "street": "Street Address",
       "city": "City",
       "country": "Country"

@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
   SelectContent,
@@ -52,6 +53,7 @@ import {
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { logger } from '@/lib/utils/logger';
+import { DocumentsTable } from '@/features/documents/components/DocumentsTable';
 
 const statusConfig: Record<string, { label: string; color: string }> = {
   SUBMITTED: {
@@ -109,6 +111,7 @@ const serviceLabels: Record<string, string> = {
 export function AgentCasesListEnhanced() {
   const { t } = useTranslation();
   const { user } = useAuthStore();
+  const [activeTab, setActiveTab] = useState('cases');
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -465,527 +468,334 @@ export function AgentCasesListEnhanced() {
           </div>
         </div>
 
-        {/* Filters Card */}
-        <Card>
-          <CardContent className="pt-4 sm:pt-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-              {/* Search */}
-              <div className="relative sm:col-span-2 lg:col-span-2">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder={t('cases.management.searchPlaceholder')}
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    handleFilterChange();
-                  }}
-                  className="pl-10"
-                />
-              </div>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full max-w-md grid-cols-2">
+            <TabsTrigger value="cases" className="gap-2">
+              <Briefcase className="h-4 w-4" />
+              <span>{t('dashboard.navItems.cases')}</span>
+            </TabsTrigger>
+            <TabsTrigger value="documents" className="gap-2">
+              <FileText className="h-4 w-4" />
+              <span>{t('dashboard.navItems.documents')}</span>
+            </TabsTrigger>
+          </TabsList>
 
-              {/* Service Type */}
-              <Select
-                value={serviceTypeFilter}
-                onValueChange={(value) => {
-                  setServiceTypeFilter(value);
-                  handleFilterChange();
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t('cases.management.serviceType')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t('cases.management.allServices')}</SelectItem>
-                  {Object.entries(translatedServiceLabels).map(([key, label]) => (
-                    <SelectItem key={key} value={key}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <TabsContent value="cases" className="space-y-6">
+            {/* Filters Card */}
+            <Card>
+              <CardContent className="pt-4 sm:pt-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
+                  {/* Search */}
+                  <div className="relative sm:col-span-2 lg:col-span-2">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#a50051]" />
+                    <Input
+                      placeholder={t('cases.management.searchPlaceholder')}
+                      value={searchQuery}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        handleFilterChange();
+                      }}
+                      className="pl-10"
+                    />
+                  </div>
 
-              {/* Status */}
-              <Select
-                value={statusFilter}
-                onValueChange={(value) => {
-                  setStatusFilter(value);
-                  handleFilterChange();
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t('cases.status')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="active">{t('cases.management.activeCases')}</SelectItem>
-                  <SelectItem value="all">{t('cases.management.allStatus')}</SelectItem>
-                  <SelectItem value="SUBMITTED">{t('cases.statusLabels.SUBMITTED')}</SelectItem>
-                  <SelectItem value="UNDER_REVIEW">
-                    {t('cases.statusLabels.UNDER_REVIEW')}
-                  </SelectItem>
-                  <SelectItem value="DOCUMENTS_REQUIRED">
-                    {t('cases.statusLabels.DOCUMENTS_REQUIRED')}
-                  </SelectItem>
-                  <SelectItem value="PROCESSING">{t('cases.statusLabels.PROCESSING')}</SelectItem>
-                  <SelectItem value="APPROVED">{t('cases.statusLabels.APPROVED')}</SelectItem>
-                  <SelectItem value="REJECTED">{t('cases.statusLabels.REJECTED')}</SelectItem>
-                </SelectContent>
-              </Select>
+                  {/* Service Type */}
+                  <Select
+                    value={serviceTypeFilter}
+                    onValueChange={(value) => {
+                      setServiceTypeFilter(value);
+                      handleFilterChange();
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={t('cases.management.serviceType')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t('cases.management.allServices')}</SelectItem>
+                      {Object.entries(translatedServiceLabels).map(([key, label]) => (
+                        <SelectItem key={key} value={key}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
 
-              {/* Assigned Agent (ADMIN only) */}
-              {user.role === 'ADMIN' && (
-                <Select
-                  value={assignedAgentFilter}
-                  onValueChange={(value) => {
-                    setAssignedAgentFilter(value);
-                    handleFilterChange();
-                  }}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder={t('cases.management.assignedAgent')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">{t('cases.management.allAgents')}</SelectItem>
-                    <SelectItem value="unassigned">{t('cases.management.unassigned')}</SelectItem>
-                    {agents.map((agent: any) => (
-                      <SelectItem key={agent.id} value={agent.id}>
-                        {agent.firstName} {agent.lastName}
+                  {/* Status */}
+                  <Select
+                    value={statusFilter}
+                    onValueChange={(value) => {
+                      setStatusFilter(value);
+                      handleFilterChange();
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={t('cases.status')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="active">{t('cases.management.activeCases')}</SelectItem>
+                      <SelectItem value="all">{t('cases.management.allStatus')}</SelectItem>
+                      <SelectItem value="SUBMITTED">{t('cases.statusLabels.SUBMITTED')}</SelectItem>
+                      <SelectItem value="UNDER_REVIEW">
+                        {t('cases.statusLabels.UNDER_REVIEW')}
                       </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
+                      <SelectItem value="DOCUMENTS_REQUIRED">
+                        {t('cases.statusLabels.DOCUMENTS_REQUIRED')}
+                      </SelectItem>
+                      <SelectItem value="PROCESSING">
+                        {t('cases.statusLabels.PROCESSING')}
+                      </SelectItem>
+                      <SelectItem value="APPROVED">{t('cases.statusLabels.APPROVED')}</SelectItem>
+                      <SelectItem value="REJECTED">{t('cases.statusLabels.REJECTED')}</SelectItem>
+                    </SelectContent>
+                  </Select>
 
-              {/* Priority */}
-              <Select
-                value={priorityFilter}
-                onValueChange={(value) => {
-                  setPriorityFilter(value);
-                  handleFilterChange();
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={t('cases.priority')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t('cases.management.allPriority')}</SelectItem>
-                  <SelectItem value="URGENT">{t('cases.priorityLabels.URGENT')}</SelectItem>
-                  <SelectItem value="HIGH">{t('cases.priorityLabels.HIGH')}</SelectItem>
-                  <SelectItem value="NORMAL">{t('cases.priorityLabels.NORMAL')}</SelectItem>
-                  <SelectItem value="LOW">{t('cases.priorityLabels.LOW')}</SelectItem>
-                </SelectContent>
-              </Select>
-
-              {/* Date Range - Inline */}
-              <Input
-                type="date"
-                placeholder={t('cases.management.startDate')}
-                value={startDate}
-                onChange={(e) => {
-                  setStartDate(e.target.value);
-                  handleFilterChange();
-                }}
-              />
-              <Input
-                type="date"
-                placeholder={t('cases.management.endDate')}
-                value={endDate}
-                onChange={(e) => {
-                  setEndDate(e.target.value);
-                  handleFilterChange();
-                }}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Bulk Actions Bar (ADMIN ONLY - Agents cannot assign/unassign cases) */}
-        {user.role === 'ADMIN' && selectedCases.size > 0 && (
-          <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
-            <CardContent className="py-4">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <CheckSquare className="h-5 w-5 text-blue-600" />
-                  <span className="font-medium">
-                    {selectedCases.size}{' '}
-                    {selectedCases.size !== 1
-                      ? t('cases.management.casesSelected')
-                      : t('cases.management.caseSelected')}
-                  </span>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setSelectedCases(new Set())}
-                        className="bg-transparent hover:bg-muted/80 transition-colors"
-                      >
-                        <XSquare className="mr-2 h-4 w-4" />
-                        {t('cases.management.clear')}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{t('cases.management.clearSelection')}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
-                <div className="flex gap-2 flex-wrap">
-                  <Tooltip>
-                    <DropdownMenu>
-                      <TooltipTrigger asChild>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="text-xs sm:text-sm whitespace-nowrap bg-transparent hover:bg-muted/80 data-[state=open]:bg-primary data-[state=open]:text-primary-foreground transition-colors"
-                          >
-                            <UserPlus className="mr-1 sm:mr-2 h-4 w-4 shrink-0" />
-                            {t('cases.management.bulkAssign')}
-                          </Button>
-                        </DropdownMenuTrigger>
-                      </TooltipTrigger>
-                      <DropdownMenuContent>
-                        <DropdownMenuLabel>{t('cases.management.assignToAgent')}</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
+                  {/* Assigned Agent (ADMIN only) */}
+                  {user.role === 'ADMIN' && (
+                    <Select
+                      value={assignedAgentFilter}
+                      onValueChange={(value) => {
+                        setAssignedAgentFilter(value);
+                        handleFilterChange();
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder={t('cases.management.assignedAgent')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">{t('cases.management.allAgents')}</SelectItem>
+                        <SelectItem value="unassigned">
+                          {t('cases.management.unassigned')}
+                        </SelectItem>
                         {agents.map((agent: any) => (
-                          <DropdownMenuItem
-                            key={agent.id}
-                            onClick={() => handleBulkAssign(agent.id)}
-                          >
+                          <SelectItem key={agent.id} value={agent.id}>
                             {agent.firstName} {agent.lastName}
-                          </DropdownMenuItem>
+                          </SelectItem>
                         ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                    <TooltipContent>
-                      <p>{t('cases.management.assignSelectedCases')}</p>
-                    </TooltipContent>
-                  </Tooltip>
+                      </SelectContent>
+                    </Select>
+                  )}
 
-                  <Tooltip>
-                    <DropdownMenu>
-                      <TooltipTrigger asChild>
-                        <DropdownMenuTrigger asChild>
+                  {/* Priority */}
+                  <Select
+                    value={priorityFilter}
+                    onValueChange={(value) => {
+                      setPriorityFilter(value);
+                      handleFilterChange();
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={t('cases.priority')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t('cases.management.allPriority')}</SelectItem>
+                      <SelectItem value="URGENT">{t('cases.priorityLabels.URGENT')}</SelectItem>
+                      <SelectItem value="HIGH">{t('cases.priorityLabels.HIGH')}</SelectItem>
+                      <SelectItem value="NORMAL">{t('cases.priorityLabels.NORMAL')}</SelectItem>
+                      <SelectItem value="LOW">{t('cases.priorityLabels.LOW')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  {/* Date Range - Inline */}
+                  <Input
+                    type="date"
+                    placeholder={t('cases.management.startDate')}
+                    value={startDate}
+                    onChange={(e) => {
+                      setStartDate(e.target.value);
+                      handleFilterChange();
+                    }}
+                  />
+                  <Input
+                    type="date"
+                    placeholder={t('cases.management.endDate')}
+                    value={endDate}
+                    onChange={(e) => {
+                      setEndDate(e.target.value);
+                      handleFilterChange();
+                    }}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Bulk Actions Bar (ADMIN ONLY - Agents cannot assign/unassign cases) */}
+            {user.role === 'ADMIN' && selectedCases.size > 0 && (
+              <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
+                <CardContent className="py-4">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <CheckSquare className="h-5 w-5 text-blue-600" />
+                      <span className="font-medium">
+                        {selectedCases.size}{' '}
+                        {selectedCases.size !== 1
+                          ? t('cases.management.casesSelected')
+                          : t('cases.management.caseSelected')}
+                      </span>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setSelectedCases(new Set())}
+                            className="bg-transparent hover:bg-muted/80 transition-colors"
+                          >
+                            <XSquare className="mr-2 h-4 w-4" />
+                            {t('cases.management.clear')}
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{t('cases.management.clearSelection')}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
+                    <div className="flex gap-2 flex-wrap">
+                      <Tooltip>
+                        <DropdownMenu>
+                          <TooltipTrigger asChild>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-xs sm:text-sm whitespace-nowrap bg-transparent hover:bg-muted/80 data-[state=open]:bg-primary data-[state=open]:text-primary-foreground transition-colors"
+                              >
+                                <UserPlus className="mr-1 sm:mr-2 h-4 w-4 shrink-0" />
+                                {t('cases.management.bulkAssign')}
+                              </Button>
+                            </DropdownMenuTrigger>
+                          </TooltipTrigger>
+                          <DropdownMenuContent>
+                            <DropdownMenuLabel>
+                              {t('cases.management.assignToAgent')}
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            {agents.map((agent: any) => (
+                              <DropdownMenuItem
+                                key={agent.id}
+                                onClick={() => handleBulkAssign(agent.id)}
+                              >
+                                {agent.firstName} {agent.lastName}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        <TooltipContent>
+                          <p>{t('cases.management.assignSelectedCases')}</p>
+                        </TooltipContent>
+                      </Tooltip>
+
+                      <Tooltip>
+                        <DropdownMenu>
+                          <TooltipTrigger asChild>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-xs sm:text-sm whitespace-nowrap bg-transparent hover:bg-muted/80 data-[state=open]:bg-primary data-[state=open]:text-primary-foreground transition-colors"
+                              >
+                                <Filter className="mr-1 sm:mr-2 h-4 w-4 shrink-0" />
+                                {t('cases.management.bulkStatus')}
+                              </Button>
+                            </DropdownMenuTrigger>
+                          </TooltipTrigger>
+                          <DropdownMenuContent>
+                            <DropdownMenuLabel>
+                              {t('cases.management.updateStatus')}
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            {Object.entries(translatedStatusConfig).map(([key, config]) => (
+                              <DropdownMenuItem
+                                key={key}
+                                onClick={() => handleBulkStatusUpdate(key)}
+                              >
+                                {config.label}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        <TooltipContent>
+                          <p>{t('cases.management.updateStatusSelected')}</p>
+                        </TooltipContent>
+                      </Tooltip>
+
+                      <Tooltip>
+                        <TooltipTrigger asChild>
                           <Button
                             variant="outline"
                             size="sm"
-                            className="text-xs sm:text-sm whitespace-nowrap bg-transparent hover:bg-muted/80 data-[state=open]:bg-primary data-[state=open]:text-primary-foreground transition-colors"
+                            onClick={handleBulkUnassign}
+                            className="text-xs sm:text-sm whitespace-nowrap bg-transparent hover:bg-muted/80 transition-colors"
                           >
-                            <Filter className="mr-1 sm:mr-2 h-4 w-4 shrink-0" />
-                            {t('cases.management.bulkStatus')}
+                            <XSquare className="mr-1 sm:mr-2 h-4 w-4 shrink-0" />
+                            {t('cases.management.bulkUnassign')}
                           </Button>
-                        </DropdownMenuTrigger>
-                      </TooltipTrigger>
-                      <DropdownMenuContent>
-                        <DropdownMenuLabel>{t('cases.management.updateStatus')}</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        {Object.entries(translatedStatusConfig).map(([key, config]) => (
-                          <DropdownMenuItem key={key} onClick={() => handleBulkStatusUpdate(key)}>
-                            {config.label}
-                          </DropdownMenuItem>
-                        ))}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                    <TooltipContent>
-                      <p>{t('cases.management.updateStatusSelected')}</p>
-                    </TooltipContent>
-                  </Tooltip>
-
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleBulkUnassign}
-                        className="text-xs sm:text-sm whitespace-nowrap bg-transparent hover:bg-muted/80 transition-colors"
-                      >
-                        <XSquare className="mr-1 sm:mr-2 h-4 w-4 shrink-0" />
-                        {t('cases.management.bulkUnassign')}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{t('cases.management.unassignSelectedCases')}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {cases.length === 0 ? (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <Briefcase className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">{t('cases.management.noCasesFound')}</h3>
-              <p className="text-muted-foreground">{t('cases.management.noMatchingFilters')}</p>
-            </CardContent>
-          </Card>
-        ) : (
-          <>
-            {/* Mobile Card View */}
-            <div className="md:hidden space-y-3">
-              {cases.map((c) => (
-                <Card
-                  key={c.id}
-                  className="overflow-hidden border shadow-sm hover:shadow-md transition-shadow"
-                >
-                  <CardContent className="p-4 space-y-3">
-                    {/* Header with Checkbox and Reference */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3 flex-1 min-w-0">
-                        {user.role === 'ADMIN' && (
-                          <Checkbox
-                            checked={selectedCases.has(c.id)}
-                            onCheckedChange={() => handleSelectCase(c.id)}
-                            disabled={c.status === 'APPROVED' && user?.role !== 'ADMIN'}
-                            className="mt-1 shrink-0"
-                          />
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-2">
-                            <Briefcase className="h-4 w-4 text-primary shrink-0" />
-                            <span className="text-sm font-semibold truncate">
-                              {c.referenceNumber}
-                            </span>
-                          </div>
-                          <Badge
-                            className={cn(
-                              translatedStatusConfig[c.status]?.color || '',
-                              'text-xs whitespace-nowrap'
-                            )}
-                          >
-                            {translatedStatusConfig[c.status]?.label || c.status}
-                          </Badge>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                asChild
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0 bg-transparent hover:bg-muted/80 transition-colors"
-                              >
-                                <Link href={`/dashboard/cases/${c.id}`}>
-                                  <Edit className="h-4 w-4" />
-                                </Link>
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>{t('cases.management.viewEditCaseDetails')}</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                        {user.role === 'ADMIN' && !c.assignedAgentId && (
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-8 w-8 p-0 bg-transparent hover:bg-muted/80 transition-colors"
-                                  onClick={() => {
-                                    setSelectedCaseForAssignment(c);
-                                    setAssignDialogOpen(true);
-                                  }}
-                                >
-                                  <UserPlus className="h-4 w-4" />
-                                </Button>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p>{t('cases.management.assignCaseToAgent')}</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        )}
-                      </div>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{t('cases.management.unassignSelectedCases')}</p>
+                        </TooltipContent>
+                      </Tooltip>
                     </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
-                    {/* Client Info */}
-                    <div className="space-y-1.5 pt-3 border-t border-border/50">
-                      <div className="flex items-start gap-2.5">
-                        <User className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium truncate mb-0.5">
-                            {c.client?.firstName} {c.client?.lastName}
-                          </p>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {c.client?.email}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Service Type and Date */}
-                    <div className="grid grid-cols-2 gap-4 pt-3 border-t border-border/50">
-                      <div className="space-y-1">
-                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                          {t('cases.table.serviceType')}
-                        </p>
-                        <p className="text-sm font-medium truncate">
-                          {translatedServiceLabels[c.serviceType] || c.serviceType}
-                        </p>
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                          {t('cases.table.date')}
-                        </p>
-                        <p className="text-sm font-medium">
-                          {new Date(c.submissionDate).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Assigned Agent */}
-                    <div className="pt-3 border-t border-border/50">
-                      {c.assignedAgent ? (
-                        <div className="flex items-start gap-2.5">
-                          <UserPlus className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
-                          <div className="min-w-0 flex-1">
-                            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-0.5">
-                              {t('cases.table.assignedAgent')}
-                            </p>
-                            <p className="text-sm font-medium truncate">
-                              {c.assignedAgent.firstName} {c.assignedAgent.lastName}
-                            </p>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="flex items-center gap-2.5">
-                          <UserPlus className="h-4 w-4 text-muted-foreground shrink-0" />
-                          <div>
-                            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-0.5">
-                              {t('cases.table.assignedAgent')}
-                            </p>
-                            <span className="text-xs text-muted-foreground">
-                              {t('cases.management.unassigned')}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto -mx-4 sm:mx-0">
-              <div className="inline-block min-w-full align-middle">
-                <div className="overflow-hidden shadow-sm ring-1 ring-black ring-opacity-5 sm:rounded-lg">
-                  <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                    <thead className="bg-gray-50 dark:bg-gray-800">
-                      <tr>
-                        {user.role === 'ADMIN' && (
-                          <th className="px-3 py-3 text-left">
-                            <Checkbox
-                              checked={
-                                selectableCases.length > 0 &&
-                                selectableCases.every((c) => selectedCases.has(c.id))
-                              }
-                              onCheckedChange={handleSelectAll}
-                              disabled={selectableCases.length === 0}
-                            />
-                          </th>
-                        )}
-                        <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                          {t('cases.table.reference')}
-                        </th>
-                        <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                          {t('cases.table.customer')}
-                        </th>
-                        <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                          {t('cases.table.serviceType')}
-                        </th>
-                        <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                          {t('cases.table.status')}
-                        </th>
-                        <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                          {t('cases.table.date')}
-                        </th>
-                        <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                          {t('cases.table.assignedAgent')}
-                        </th>
-                        <th className="px-3 sm:px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                          {t('cases.table.actions')}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
-                      {cases.map((c) => (
-                        <tr key={c.id} className="hover:bg-gray-50 dark:hover:bg-gray-800">
-                          {user.role === 'ADMIN' && (
-                            <td className="px-3 py-4">
+            {cases.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center">
+                  <Briefcase className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">
+                    {t('cases.management.noCasesFound')}
+                  </h3>
+                  <p className="text-muted-foreground">{t('cases.management.noMatchingFilters')}</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <>
+                {/* Mobile Card View */}
+                <div className="md:hidden space-y-3">
+                  {cases.map((c) => (
+                    <Card
+                      key={c.id}
+                      className="overflow-hidden border shadow-sm hover:shadow-md transition-shadow"
+                    >
+                      <CardContent className="p-4 space-y-3">
+                        {/* Header with Checkbox and Reference */}
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-3 flex-1 min-w-0">
+                            {user.role === 'ADMIN' && (
                               <Checkbox
                                 checked={selectedCases.has(c.id)}
                                 onCheckedChange={() => handleSelectCase(c.id)}
                                 disabled={c.status === 'APPROVED' && user?.role !== 'ADMIN'}
-                                title={
-                                  c.status === 'APPROVED' && user?.role !== 'ADMIN'
-                                    ? t('cases.management.approvedCasesCannotBeSelected')
-                                    : undefined
-                                }
+                                className="mt-1 shrink-0"
                               />
-                            </td>
-                          )}
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
-                            <div className="flex items-center min-w-0">
-                              <Briefcase className="h-4 w-4 text-primary mr-2 shrink-0" />
-                              <span className="text-sm font-medium truncate">
-                                {c.referenceNumber}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
-                            <div className="text-sm min-w-0">
-                              <div className="font-medium truncate">
-                                {c.client?.firstName} {c.client?.lastName}
-                              </div>
-                              <div className="text-gray-500 dark:text-gray-400 text-xs truncate">
-                                {c.client?.email}
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
-                            <span className="text-sm truncate block max-w-[120px] sm:max-w-none">
-                              {translatedServiceLabels[c.serviceType] || c.serviceType}
-                            </span>
-                          </td>
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
-                            <Badge
-                              className={cn(
-                                translatedStatusConfig[c.status]?.color || '',
-                                'text-xs whitespace-nowrap'
-                              )}
-                            >
-                              {translatedStatusConfig[c.status]?.label || c.status}
-                            </Badge>
-                          </td>
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                            {new Date(c.submissionDate).toLocaleDateString()}
-                          </td>
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
-                            {c.assignedAgent ? (
-                              <div className="text-sm">
-                                {c.assignedAgent.firstName} {c.assignedAgent.lastName}
-                              </div>
-                            ) : (
-                              <span className="text-xs text-gray-400 dark:text-gray-500">
-                                {t('cases.management.unassigned')}
-                              </span>
                             )}
-                          </td>
-                          <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <div className="flex justify-end gap-1 sm:gap-2">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 mb-2">
+                                <Briefcase className="h-4 w-4 text-primary shrink-0" />
+                                <span className="text-sm font-semibold truncate">
+                                  {c.referenceNumber}
+                                </span>
+                              </div>
+                              <Badge
+                                className={cn(
+                                  translatedStatusConfig[c.status]?.color || '',
+                                  'text-xs whitespace-nowrap'
+                                )}
+                              >
+                                {translatedStatusConfig[c.status]?.label || c.status}
+                              </Badge>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <TooltipProvider>
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <Button
                                     asChild
                                     variant="ghost"
                                     size="sm"
-                                    className="bg-transparent hover:bg-muted/80 transition-colors"
+                                    className="h-8 w-8 p-0 bg-transparent hover:bg-muted/80 transition-colors"
                                   >
                                     <Link href={`/dashboard/cases/${c.id}`}>
                                       <Edit className="h-4 w-4" />
@@ -996,14 +806,15 @@ export function AgentCasesListEnhanced() {
                                   <p>{t('cases.management.viewEditCaseDetails')}</p>
                                 </TooltipContent>
                               </Tooltip>
-
-                              {user.role === 'ADMIN' && !c.assignedAgentId && (
+                            </TooltipProvider>
+                            {user.role === 'ADMIN' && !c.assignedAgentId && (
+                              <TooltipProvider>
                                 <Tooltip>
                                   <TooltipTrigger asChild>
                                     <Button
                                       variant="ghost"
                                       size="sm"
-                                      className="bg-transparent hover:bg-muted/80 transition-colors"
+                                      className="h-8 w-8 p-0 bg-transparent hover:bg-muted/80 transition-colors"
                                       onClick={() => {
                                         setSelectedCaseForAssignment(c);
                                         setAssignDialogOpen(true);
@@ -1016,105 +827,333 @@ export function AgentCasesListEnhanced() {
                                     <p>{t('cases.management.assignCaseToAgent')}</p>
                                   </TooltipContent>
                                 </Tooltip>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
+                              </TooltipProvider>
+                            )}
+                          </div>
+                        </div>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <Card>
-                <CardContent className="py-4">
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="text-sm text-muted-foreground text-center sm:text-left">
-                      {t('cases.management.showing', {
-                        from: (currentPage - 1) * itemsPerPage + 1,
-                        to: Math.min(currentPage * itemsPerPage, totalCases),
-                        total: totalCases,
-                      })}
-                    </div>
-                    <div className="flex items-center gap-2 flex-wrap justify-center">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                        disabled={currentPage === 1}
-                        className="bg-transparent hover:bg-muted/80 disabled:opacity-50 transition-colors"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                        <span className="hidden sm:inline ml-1">
-                          {t('cases.management.previous')}
-                        </span>
-                      </Button>
-                      <div className="flex items-center gap-1 flex-wrap justify-center">
-                        {Array.from({ length: totalPages }, (_, i) => i + 1)
-                          .filter((page) => {
-                            return (
-                              page === 1 || page === totalPages || Math.abs(page - currentPage) <= 1
-                            );
-                          })
-                          .map((page, index, array) => (
-                            <div key={page} className="flex items-center">
-                              {index > 0 && array[index - 1] !== page - 1 && (
-                                <span className="px-1 sm:px-2 text-muted-foreground text-xs sm:text-sm">
-                                  ...
-                                </span>
-                              )}
-                              <Button
-                                variant={currentPage === page ? 'default' : 'ghost'}
-                                size="sm"
-                                onClick={() => setCurrentPage(page)}
-                                className={cn(
-                                  'h-8 w-8 p-0 text-xs sm:text-sm transition-colors',
-                                  currentPage === page
-                                    ? 'bg-primary text-primary-foreground shadow-sm'
-                                    : 'bg-transparent hover:bg-muted/80'
-                                )}
-                              >
-                                {page}
-                              </Button>
+                        {/* Client Info */}
+                        <div className="space-y-1.5 pt-3 border-t border-border/50">
+                          <div className="flex items-start gap-2.5">
+                            <User className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-medium truncate mb-0.5">
+                                {c.client?.firstName} {c.client?.lastName}
+                              </p>
+                              <p className="text-xs text-muted-foreground truncate">
+                                {c.client?.email}
+                              </p>
                             </div>
+                          </div>
+                        </div>
+
+                        {/* Service Type and Date */}
+                        <div className="grid grid-cols-2 gap-4 pt-3 border-t border-border/50">
+                          <div className="space-y-1">
+                            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                              {t('cases.table.serviceType')}
+                            </p>
+                            <p className="text-sm font-medium truncate">
+                              {translatedServiceLabels[c.serviceType] || c.serviceType}
+                            </p>
+                          </div>
+                          <div className="space-y-1">
+                            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                              {t('cases.table.date')}
+                            </p>
+                            <p className="text-sm font-medium">
+                              {new Date(c.submissionDate).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Assigned Agent */}
+                        <div className="pt-3 border-t border-border/50">
+                          {c.assignedAgent ? (
+                            <div className="flex items-start gap-2.5">
+                              <UserPlus className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+                              <div className="min-w-0 flex-1">
+                                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-0.5">
+                                  {t('cases.table.assignedAgent')}
+                                </p>
+                                <p className="text-sm font-medium truncate">
+                                  {c.assignedAgent.firstName} {c.assignedAgent.lastName}
+                                </p>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-2.5">
+                              <UserPlus className="h-4 w-4 text-muted-foreground shrink-0" />
+                              <div>
+                                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide mb-0.5">
+                                  {t('cases.table.assignedAgent')}
+                                </p>
+                                <span className="text-xs text-muted-foreground">
+                                  {t('cases.management.unassigned')}
+                                </span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden md:block overflow-x-auto -mx-4 sm:mx-0">
+                  <div className="inline-block min-w-full align-middle">
+                    <div className="overflow-hidden shadow-sm ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+                      <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead className="bg-gray-50 dark:bg-gray-800">
+                          <tr>
+                            {user.role === 'ADMIN' && (
+                              <th className="px-3 py-3 text-left">
+                                <Checkbox
+                                  checked={
+                                    selectableCases.length > 0 &&
+                                    selectableCases.every((c) => selectedCases.has(c.id))
+                                  }
+                                  onCheckedChange={handleSelectAll}
+                                  disabled={selectableCases.length === 0}
+                                />
+                              </th>
+                            )}
+                            <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                              {t('cases.table.reference')}
+                            </th>
+                            <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                              {t('cases.table.customer')}
+                            </th>
+                            <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                              {t('cases.table.serviceType')}
+                            </th>
+                            <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                              {t('cases.table.status')}
+                            </th>
+                            <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                              {t('cases.table.date')}
+                            </th>
+                            <th className="px-3 sm:px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                              {t('cases.table.assignedAgent')}
+                            </th>
+                            <th className="px-3 sm:px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                              {t('cases.table.actions')}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
+                          {cases.map((c) => (
+                            <tr key={c.id} className="hover:bg-gray-50 dark:hover:bg-gray-800">
+                              {user.role === 'ADMIN' && (
+                                <td className="px-3 py-4">
+                                  <Checkbox
+                                    checked={selectedCases.has(c.id)}
+                                    onCheckedChange={() => handleSelectCase(c.id)}
+                                    disabled={c.status === 'APPROVED' && user?.role !== 'ADMIN'}
+                                    title={
+                                      c.status === 'APPROVED' && user?.role !== 'ADMIN'
+                                        ? t('cases.management.approvedCasesCannotBeSelected')
+                                        : undefined
+                                    }
+                                  />
+                                </td>
+                              )}
+                              <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
+                                <div className="flex items-center min-w-0">
+                                  <Briefcase className="h-4 w-4 text-primary mr-2 shrink-0" />
+                                  <span className="text-sm font-medium truncate">
+                                    {c.referenceNumber}
+                                  </span>
+                                </div>
+                              </td>
+                              <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
+                                <div className="text-sm min-w-0">
+                                  <div className="font-medium truncate">
+                                    {c.client?.firstName} {c.client?.lastName}
+                                  </div>
+                                  <div className="text-gray-500 dark:text-gray-400 text-xs truncate">
+                                    {c.client?.email}
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
+                                <span className="text-sm truncate block max-w-[120px] sm:max-w-none">
+                                  {translatedServiceLabels[c.serviceType] || c.serviceType}
+                                </span>
+                              </td>
+                              <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
+                                <Badge
+                                  className={cn(
+                                    translatedStatusConfig[c.status]?.color || '',
+                                    'text-xs whitespace-nowrap'
+                                  )}
+                                >
+                                  {translatedStatusConfig[c.status]?.label || c.status}
+                                </Badge>
+                              </td>
+                              <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                                {new Date(c.submissionDate).toLocaleDateString()}
+                              </td>
+                              <td className="px-3 sm:px-6 py-4 whitespace-nowrap">
+                                {c.assignedAgent ? (
+                                  <div className="text-sm">
+                                    {c.assignedAgent.firstName} {c.assignedAgent.lastName}
+                                  </div>
+                                ) : (
+                                  <span className="text-xs text-gray-400 dark:text-gray-500">
+                                    {t('cases.management.unassigned')}
+                                  </span>
+                                )}
+                              </td>
+                              <td className="px-3 sm:px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <div className="flex justify-end gap-1 sm:gap-2">
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <Button
+                                        asChild
+                                        variant="ghost"
+                                        size="sm"
+                                        className="bg-transparent hover:bg-muted/80 transition-colors"
+                                      >
+                                        <Link href={`/dashboard/cases/${c.id}`}>
+                                          <Edit className="h-4 w-4" />
+                                        </Link>
+                                      </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                      <p>{t('cases.management.viewEditCaseDetails')}</p>
+                                    </TooltipContent>
+                                  </Tooltip>
+
+                                  {user.role === 'ADMIN' && !c.assignedAgentId && (
+                                    <Tooltip>
+                                      <TooltipTrigger asChild>
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          className="bg-transparent hover:bg-muted/80 transition-colors"
+                                          onClick={() => {
+                                            setSelectedCaseForAssignment(c);
+                                            setAssignDialogOpen(true);
+                                          }}
+                                        >
+                                          <UserPlus className="h-4 w-4" />
+                                        </Button>
+                                      </TooltipTrigger>
+                                      <TooltipContent>
+                                        <p>{t('cases.management.assignCaseToAgent')}</p>
+                                      </TooltipContent>
+                                    </Tooltip>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
                           ))}
-                      </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                        disabled={currentPage === totalPages}
-                        className="bg-transparent hover:bg-muted/80 disabled:opacity-50 transition-colors"
-                      >
-                        <span className="hidden sm:inline mr-1">{t('cases.management.next')}</span>
-                        <ChevronRight className="h-4 w-4" />
-                      </Button>
+                        </tbody>
+                      </table>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            )}
-          </>
-        )}
+                </div>
 
-        {/* Assign Case Dialog */}
-        {selectedCaseForAssignment && (
-          <AssignCaseDialog
-            caseData={selectedCaseForAssignment}
-            open={assignDialogOpen}
-            onOpenChange={(open) => {
-              setAssignDialogOpen(open);
-              if (!open) setSelectedCaseForAssignment(null);
-            }}
-            onSuccess={() => {
-              refetch();
-              setSelectedCaseForAssignment(null);
-            }}
-          />
-        )}
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <Card>
+                    <CardContent className="py-4">
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="text-sm text-muted-foreground text-center sm:text-left">
+                          {t('cases.management.showing', {
+                            from: (currentPage - 1) * itemsPerPage + 1,
+                            to: Math.min(currentPage * itemsPerPage, totalCases),
+                            total: totalCases,
+                          })}
+                        </div>
+                        <div className="flex items-center gap-2 flex-wrap justify-center">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                            disabled={currentPage === 1}
+                            className="bg-transparent hover:bg-muted/80 disabled:opacity-50 transition-colors"
+                          >
+                            <ChevronLeft className="h-4 w-4" />
+                            <span className="hidden sm:inline ml-1">
+                              {t('cases.management.previous')}
+                            </span>
+                          </Button>
+                          <div className="flex items-center gap-1 flex-wrap justify-center">
+                            {Array.from({ length: totalPages }, (_, i) => i + 1)
+                              .filter((page) => {
+                                return (
+                                  page === 1 ||
+                                  page === totalPages ||
+                                  Math.abs(page - currentPage) <= 1
+                                );
+                              })
+                              .map((page, index, array) => (
+                                <div key={page} className="flex items-center">
+                                  {index > 0 && array[index - 1] !== page - 1 && (
+                                    <span className="px-1 sm:px-2 text-muted-foreground text-xs sm:text-sm">
+                                      ...
+                                    </span>
+                                  )}
+                                  <Button
+                                    variant={currentPage === page ? 'default' : 'ghost'}
+                                    size="sm"
+                                    onClick={() => setCurrentPage(page)}
+                                    className={cn(
+                                      'h-8 w-8 p-0 text-xs sm:text-sm transition-colors',
+                                      currentPage === page
+                                        ? 'bg-primary text-primary-foreground shadow-sm'
+                                        : 'bg-transparent hover:bg-muted/80'
+                                    )}
+                                  >
+                                    {page}
+                                  </Button>
+                                </div>
+                              ))}
+                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                            disabled={currentPage === totalPages}
+                            className="bg-transparent hover:bg-muted/80 disabled:opacity-50 transition-colors"
+                          >
+                            <span className="hidden sm:inline mr-1">
+                              {t('cases.management.next')}
+                            </span>
+                            <ChevronRight className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+              </>
+            )}
+
+            {/* Assign Case Dialog */}
+            {selectedCaseForAssignment && (
+              <AssignCaseDialog
+                caseData={selectedCaseForAssignment}
+                open={assignDialogOpen}
+                onOpenChange={(open) => {
+                  setAssignDialogOpen(open);
+                  if (!open) setSelectedCaseForAssignment(null);
+                }}
+                onSuccess={() => {
+                  refetch();
+                  setSelectedCaseForAssignment(null);
+                }}
+              />
+            )}
+          </TabsContent>
+
+          <TabsContent value="documents" className="space-y-6">
+            <DocumentsTable />
+          </TabsContent>
+        </Tabs>
       </div>
     </TooltipProvider>
   );

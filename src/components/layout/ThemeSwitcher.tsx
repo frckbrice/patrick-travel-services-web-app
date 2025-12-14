@@ -20,7 +20,7 @@ export function ThemeSwitcher() {
   return (
     <button
       onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-      className="w-auto min-w-[40px] h-10 px-3 rounded-md hover:bg-muted dark:hover:bg-muted transition-colors flex items-center justify-center border border-border bg-background shadow-sm"
+      className="w-auto min-w-[40px] h-10 px-3 rounded-md hover:bg-muted dark:hover:bg-muted transition-colors flex items-center justify-center border border-border bg-white/40 shadow-sm"
       aria-label={t('common.toggleTheme')}
       title={t('common.toggleTheme')}
     >

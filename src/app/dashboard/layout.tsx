@@ -109,9 +109,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-background overflow-x-hidden">
+    <div className="h-screen bg-background overflow-hidden flex flex-col">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="flex-shrink-0 z-50 w-full border-b border-[#4346db] bg-[#440149] dark:bg-background dark:border-border backdrop-blur supports-[backdrop-filter]:bg-[#440149]/95 dark:supports-[backdrop-filter]:bg-background/95">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between">
             {/* Logo Section */}
@@ -123,9 +123,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-64">
+                <SheetContent
+                  side="left"
+                  className="w-64 bg-[#2c014f] dark:bg-sidebar border-r border-[#4346db] dark:border-sidebar-border"
+                >
                   <SheetHeader>
-                    <SheetTitle className="text-left">{t('dashboard.navigation')}</SheetTitle>
+                    <SheetTitle className="text-left text-white dark:text-sidebar-foreground">
+                      {t('dashboard.navigation')}
+                    </SheetTitle>
                   </SheetHeader>
                   <nav className="mt-6 space-y-2">
                     {allNavItems.map((item) => {
@@ -140,15 +145,15 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                           href={item.href}
                           onClick={() => setMobileMenuOpen(false)}
                           className={cn(
-                            'flex items-center justify-between space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors cursor-pointer',
+                            'flex items-center justify-between space-x-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 cursor-pointer',
                             pathname === item.href
-                              ? 'bg-primary text-primary-foreground'
-                              : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                              ? 'bg-[#91008e] dark:bg-sidebar-accent text-white dark:text-sidebar-accent-foreground shadow-lg shadow-[#91008e]/30 dark:shadow-sidebar-accent/30'
+                              : 'text-white/90 dark:text-sidebar-foreground/90 hover:bg-white/10 dark:hover:bg-sidebar-accent/20 hover:text-white dark:hover:text-sidebar-accent-foreground'
                           )}
                         >
                           <div className="flex items-center space-x-3">
                             <item.icon className="h-4 w-4" />
-                            <span>{item.title}</span>
+                            <span>{item.titleKey ? t(item.titleKey) : item.title}</span>
                           </div>
                           {badgeCount && badgeCount > 0 && (
                             <Badge
@@ -165,18 +170,18 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                   <Separator className="my-4" />
                   <div className="space-y-3 px-4">
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                      <p className="text-xs font-semibold text-white/80 dark:text-sidebar-foreground/80 uppercase tracking-wider">
                         {t('settings.appearance.title')}
                       </p>
                       <div className="flex items-center gap-3">
                         <div className="flex-1">
-                          <p className="text-xs text-muted-foreground mb-1.5">
+                          <p className="text-xs text-white/80 dark:text-sidebar-foreground/80 mb-1.5">
                             {t('settings.appearance.languageLabel')}
                           </p>
                           <LanguageSwitcher />
                         </div>
                         <div className="flex-1">
-                          <p className="text-xs text-muted-foreground mb-1.5">
+                          <p className="text-xs text-white/80 dark:text-sidebar-foreground/80 mb-1.5">
                             {t('settings.appearance.themeLabel')}
                           </p>
                           <ThemeSwitcher />
@@ -188,18 +193,18 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               </Sheet>
 
               <Link href="/dashboard" className="flex items-center space-x-3 cursor-pointer">
-                <div className="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-lg bg-white dark:bg-white p-1.5">
+                <div className="relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-lg p-1.5">
                   <Image
                     src="/images/app-logo.png"
                     alt="Patrick Travel Service"
-                    width={56}
-                    height={56}
+                    width={70}
+                    height={70}
                     className="object-contain"
                     style={{ width: 'auto', height: 'auto' }}
                     priority
                   />
                 </div>
-                <span className="hidden font-bold sm:inline-block text-primary text-lg">
+                <span className="hidden font-bold sm:inline-block text-white dark:text-sidebar-foreground text-lg">
                   Patrick Travel Service
                 </span>
               </Link>
@@ -217,14 +222,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 <ThemeSwitcher />
               </div>
 
-              <Separator orientation="vertical" className="h-6 hidden sm:block" />
+              <Separator orientation="vertical" className="h-6 hidden sm:block bg-white/20" />
 
               {/* User Profile Dropdown - Shows only initials */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="h-auto p-1">
+                  <Button variant="ghost" className="h-auto p-1 ">
                     <Avatar className="h-9 w-9">
-                      <AvatarFallback className="text-sm font-medium">
+                      <AvatarFallback className="text-sm font-medium bg-white/40 text-slate-200">
                         {getInitials()}
                       </AvatarFallback>
                     </Avatar>
@@ -286,37 +291,35 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className="flex min-w-0">
-        {/* Sidebar */}
-        <aside className="w-64 border-r bg-background min-h-[calc(100vh-4rem)] hidden md:block">
-          <div className="w-full max-w-7xl mx-auto">
-            <nav className="p-4 space-y-2">
-              {/* Role-Based Navigation */}
-              {allNavItems.map((item) => {
-                // Add badge for Messages link with unread received emails count
-                const badgeCount =
-                  item.href === '/dashboard/messages' && unreadReceivedEmailsCount
-                    ? unreadReceivedEmailsCount
-                    : undefined;
+      <div className="flex flex-1 min-w-0 overflow-hidden">
+        {/* Sidebar - Fixed */}
+        <aside className="hidden md:block w-64 border-r border-[#4346db] dark:border-sidebar-border bg-[#2c014f] dark:bg-sidebar overflow-y-auto flex-shrink-0">
+          <nav className="p-4 space-y-2">
+            {/* Role-Based Navigation */}
+            {allNavItems.map((item) => {
+              // Add badge for Messages link with unread received emails count
+              const badgeCount =
+                item.href === '/dashboard/messages' && unreadReceivedEmailsCount
+                  ? unreadReceivedEmailsCount
+                  : undefined;
 
-                return (
-                  <NavLink
-                    key={item.href}
-                    href={item.href}
-                    icon={item.icon}
-                    isActive={pathname === item.href}
-                    badge={badgeCount}
-                  >
-                    {item.title}
-                  </NavLink>
-                );
-              })}
-            </nav>
-          </div>
+              return (
+                <NavLink
+                  key={item.href}
+                  href={item.href}
+                  icon={item.icon}
+                  isActive={pathname === item.href}
+                  badge={badgeCount}
+                >
+                  {item.titleKey ? t(item.titleKey) : item.title}
+                </NavLink>
+              );
+            })}
+          </nav>
         </aside>
 
-        {/* Main Content */}
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 bg-muted/10">
+        {/* Main Content - Scrollable */}
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 bg-gray-50 dark:bg-background text-foreground overflow-y-auto">
           <div className="mx-auto max-w-7xl min-w-0">{children}</div>
         </main>
       </div>
@@ -342,10 +345,10 @@ const NavLink = memo(function NavLink({
     <Link
       href={href}
       className={cn(
-        'flex items-center justify-between space-x-3 px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer',
+        'flex items-center justify-between space-x-3 px-4 py-2.5 rounded-md text-sm font-medium transition-all duration-200 cursor-pointer',
         isActive
-          ? 'bg-primary text-primary-foreground'
-          : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+          ? 'bg-[#91008e] dark:bg-sidebar-accent text-white dark:text-sidebar-accent-foreground shadow-lg shadow-[#91008e]/30 dark:shadow-sidebar-accent/30'
+          : 'text-white/90 dark:text-sidebar-foreground/90 hover:bg-white/10 dark:hover:bg-sidebar-accent/20 hover:text-white dark:hover:text-sidebar-accent-foreground'
       )}
     >
       <div className="flex items-center space-x-3">
